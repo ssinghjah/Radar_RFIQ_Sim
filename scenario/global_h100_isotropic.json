@@ -1,0 +1,36 @@
+{
+  "simulation": {
+    "duration_s": 69,
+    "step_s": "auto",
+    "target_step_s": 0.00025,
+    "output_dir": "../out_h100_isotropic",
+    "seed": 1
+  },
+  "origin": {
+    "lat_deg": 35.72749,
+    "lon_deg": -78.696133,
+    "alt_m": 125.0
+  },
+  "channel": {
+    "path_loss_model": "free_space",
+    "path_loss_exponent": 2.0,
+    "reference_distance_m": 1.0,
+    "extra_loss_db": 0.0,
+    "noise": true,
+    "noise_temperature_k": 290,
+    "interp_taps": 32,
+    "light_time_correction": true,
+    "max_path_delay_s": 0.0001
+  },
+  "logging": {
+    "path_loss": true,
+    "phase_doppler": true,
+    "trajectories": true,
+    "interval_s": 0.0
+  },
+  "nodes": [
+    "nodes/LW1_Isotropic.json",
+    "nodes/LW2_Isotropic.json",
+    "nodes/drone_h100.json"
+  ]
+}

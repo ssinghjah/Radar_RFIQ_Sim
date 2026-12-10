@@ -1,0 +1,16 @@
+{
+  "name": "LW2",
+  "id": 2,
+  "type": "radio",
+  "trajectory_file": "../trajectories/LW2.waypoints",
+  "tx": null,
+  "rx": {
+    "frequency_hz": 3500000000.0,
+    "sample_rate_hz": 4000000.0,
+    "noise_figure_db": 5,
+    "antenna_pattern_file": "../antennas/yagi6_fine.csv",
+    "antenna_bearing_deg": 100.09,
+    "antenna_tilt_deg": 64.0
+  },
+  "rcs_file": null
+}

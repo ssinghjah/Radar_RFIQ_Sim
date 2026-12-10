@@ -1,0 +1,25 @@
+{
+  "name": "LW1",
+  "id": 1,
+  "type": "radio",
+  "trajectory_file": "../trajectories/LW1.waypoints",
+  "tx": {
+    "iq_file": "../waveforms/lfm_3p2MHz",
+    "frequency_hz": 3500000000.0,
+    "sample_rate_hz": 4000000.0,
+    "power_dbm": 36.0206,
+    "loop": true,
+    "antenna_pattern_file": "../antennas/yagi6.csv",
+    "antenna_bearing_deg": 343.84,
+    "antenna_tilt_deg": 0.0
+  },
+  "rx": {
+    "frequency_hz": 3500000000.0,
+    "sample_rate_hz": 4000000.0,
+    "noise_figure_db": 5,
+    "antenna_pattern_file": "../antennas/yagi6.csv",
+    "antenna_bearing_deg": 343.84,
+    "antenna_tilt_deg": 0.0
+  },
+  "rcs_file": null
+}

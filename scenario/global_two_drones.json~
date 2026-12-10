@@ -1,0 +1,38 @@
+{
+  "simulation": {
+    "duration_s": "auto",
+    "step_s": 62,
+    "target_step_s": 0.00025,
+    "output_dir": "../out_two_drones",
+    "seed": 1,
+    "iq_format": "ci16"
+  },
+  "origin": {
+    "lat_deg": 35.72749,
+    "lon_deg": -78.696133,
+    "alt_m": 125.0
+  },
+  "channel": {
+    "path_loss_model": "free_space",
+    "path_loss_exponent": 2.0,
+    "reference_distance_m": 1.0,
+    "extra_loss_db": 0.0,
+    "noise": true,
+    "noise_temperature_k": 290,
+    "interp_taps": 32,
+    "light_time_correction": true,
+    "max_path_delay_s": 0.0001
+  },
+  "logging": {
+    "path_loss": true,
+    "phase_doppler": true,
+    "trajectories": true,
+    "interval_s": 0.001
+  },
+  "nodes": [
+    "nodes/LW1.json",
+    "nodes/LW2.json",
+    "nodes/drone_baseline.json",
+    "nodes/drone_cross.json"
+  ]
+}

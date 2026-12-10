@@ -1,0 +1,11 @@
+{
+  "global": {
+    "core:datatype": "cf32_le",
+    "core:sample_rate": 4000000,
+    "core:version": "1.0.0",
+    "core:recorder": "echo_twin",
+    "core:description": "lfm pulse train: pw 1e-05 s, pri 0.0001 s, bw 3200000.000000 Hz"
+  },
+  "captures": [ { "core:sample_start": 0, "core:frequency": 3500000000 } ],
+  "annotations": []
+}

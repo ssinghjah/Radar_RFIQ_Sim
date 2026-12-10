@@ -1,0 +1,25 @@
+{
+  "global": {
+    "core:datatype": "ci16_le",
+    "core:sample_rate": 4000000,
+    "core:version": "1.0.0",
+    "core:recorder": "echo_twin",
+    "core:description": "echo_twin receiver LW1 (transmits + receives); 5-element Yagi (NBS TN 688 Fig. 15) at 60.5 deg tilt, UAV at 50 m; excerpt of the full recording; 16-bit I/Q, P[W] = |I+jQ|^2 * scale^2",
+    "echo_twin:sqrt_watt_per_lsb": 3.532607747141219e-10,
+    "echo_twin:full_scale_dbm": -68.7293580366749
+  },
+  "captures": [
+    {
+      "core:sample_start": 0,
+      "core:frequency": 3500000000,
+      "core:datetime_offset_s": 26.8032
+    }
+  ],
+  "annotations": [
+    {
+      "core:sample_start": 0,
+      "core:sample_count": 3993600,
+      "core:comment": "starts 26.803200 s into the flight (sample 107212800), CPI-aligned: 78 CPIs of 128 pulses x 400 samples"
+    }
+  ]
+}

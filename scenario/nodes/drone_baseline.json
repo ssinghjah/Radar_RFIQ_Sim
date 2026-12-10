@@ -1,0 +1,12 @@
+{
+  "name": "drone",
+  "id": 3,
+  "type": "rcs",
+  "trajectory_file": "../trajectories/drone_baseline.waypoints",
+  "cruise_speed_mps": 15,
+  "climb_rate_mps": 8,
+  "rcs_file": "../rcs/drone_rcs_const.csv",
+  "tx": null,
+  "rx": null,
+  "start_time_s": 3.125
+}

@@ -1,0 +1,1324 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="freeform">
+<style>
+  .ev { display: flex; flex-direction: column; gap: var(--cds-gap-lg); color: var(--color-fg); font-family: var(--font-anthropic-sans); }
+  .ev-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+  .ev-lede { margin: var(--cds-gap-sm) 0 0; line-height: 1.5; }
+  .ev-lede b { font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; }
+  .ev-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+  .ev-h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-sm); }
+  .ev-h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-sm); }
+  .ev-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: var(--cds-gap-sm) 0 0; line-height: 1.45; max-width: 80ch; }
+  .ev-grid { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+  .ev-grid-map { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+  .ev-chart { position: relative; width: 100%; min-height: 240px; }
+  .ev-map { min-height: 300px; }
+  .ev-scrub { position: relative; width: 100%; min-height: 150px; }
+  .ev svg { display: block; overflow: visible; }
+  .ev svg text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+  .ev .ev-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); color: var(--color-fg); font-size: var(--cds-font-size-caption); padding: var(--cds-pad-xs) var(--cds-pad-sm); border-radius: var(--cds-radius); white-space: nowrap; font-variant-numeric: tabular-nums; z-index: 2; }
+  .ev-transport { display: flex; align-items: center; gap: var(--cds-gap-md); flex-wrap: wrap; margin-bottom: var(--cds-gap-sm); }
+  .ev-btn { font: inherit; font-size: var(--cds-font-size-body); padding: var(--cds-pad-xs) var(--cds-pad-md); border-radius: var(--cds-radius); border: 1px solid var(--color-border-line); background: var(--color-bg); color: var(--color-fg); cursor: pointer; min-width: 5.5em; }
+  .ev-btn:focus-visible, .ev-range:focus-visible, .ev-seg input:focus-visible + span { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+  .ev-range { flex: 1 1 200px; min-width: 160px; accent-color: var(--color-fg); }
+  .ev-clock { font-variant-numeric: tabular-nums; font-size: var(--cds-font-size-heading); font-family: var(--font-anthropic-serif); min-width: 6.5em; }
+  .ev-dl { display: grid; grid-template-columns: auto 1fr; gap: var(--cds-gap-xs) var(--cds-gap-md); margin: 0; font-size: var(--cds-font-size-body); }
+  .ev-dl dt { color: var(--color-fg-muted); }
+  .ev-dl dd { margin: 0; font-variant-numeric: tabular-nums; text-align: right; }
+  .ev-dl .ev-sep { grid-column: 1 / -1; border-top: 1px solid var(--color-border-line); margin: var(--cds-gap-xs) 0; }
+  .ev-seg { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; margin-bottom: var(--cds-gap-sm); }
+  .ev-seg label { cursor: pointer; }
+  .ev-seg input[type=radio] { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .ev-seg input[type=radio] + span { display: inline-block; padding: var(--cds-pad-xs) var(--cds-pad-md); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); }
+  .ev-seg input[type=radio]:checked + span { background: var(--color-fg); color: var(--color-bg); border-color: var(--color-fg); }
+  .ev-check { display: inline-flex; gap: var(--cds-gap-xs); align-items: center; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .ev-details summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
+  .ev-details p { max-width: 80ch; line-height: 1.5; margin: var(--cds-gap-sm) 0 0; }
+  .ev-chain { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+  .ev-ph { min-height: 200px; }
+  .ev-dl-s { font-size: var(--cds-font-size-caption); margin-top: var(--cds-gap-sm); }
+  .ev-blockrow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-md); margin-bottom: var(--cds-gap-sm); }
+  .ev-blocksel { display: flex; align-items: center; gap: var(--cds-gap-sm); flex: 1 1 320px; min-height: 28px; }
+  .ev-blocksel .ev-range { flex: 1 1 180px; }
+  .ev-blocksel .ev-lab { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); white-space: nowrap; }
+  .ev-blocksel .ev-val { font-variant-numeric: tabular-nums; min-width: 4.5em; }
+  .ev-valid { margin-top: var(--cds-gap-md); }
+  .ev-vsline b { font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; }
+  .ev-binrow { display: flex; align-items: center; gap: var(--cds-gap-sm); margin-bottom: var(--cds-gap-sm); flex-wrap: wrap; }
+  .ev-binrow .ev-range { flex: 1 1 160px; }
+  .ev-binrow .ev-lab { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .ev-binrow .ev-val { font-variant-numeric: tabular-nums; font-size: var(--cds-font-size-caption); min-width: 11em; }
+  .ev-scroll { max-height: 460px; overflow-y: auto; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); position: relative; }
+  .ev-h4 { font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); margin: var(--cds-gap-md) 0 var(--cds-gap-xs); }
+  .ev-mfrow { display: flex; align-items: center; gap: var(--cds-gap-sm); flex-wrap: wrap; margin-bottom: var(--cds-gap-sm); }
+  .ev-mfrow .ev-range { flex: 1 1 160px; }
+  .ev-mfrow .ev-lab { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .ev-mfrow .ev-val { font-variant-numeric: tabular-nums; font-size: var(--cds-font-size-caption); flex: 1 1 100%; }
+  .ev-mfrow .ev-btn { min-width: 0; padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); }
+  .ev-iqsum { position: relative; width: 100%; min-height: 260px; }
+  #ev-sticky { position: sticky; top: 0; z-index: 5; }
+  #ev-sticky-in { display: flex; flex-direction: column; gap: var(--cds-gap-sm); background: var(--color-bg); padding-bottom: var(--cds-gap-sm); }
+  #ev-sticky.ev-stuck { pointer-events: none; }
+  #ev-sticky.ev-stuck > #ev-sticky-in { pointer-events: auto; }
+  #ev-time { padding-top: var(--cds-pad-sm); padding-bottom: var(--cds-pad-sm); }
+  @media (max-width: 640px), (max-height: 640px) {
+    #ev-sticky, #ev-sticky-in { display: contents; }
+    #ev-time { position: sticky; top: 0; z-index: 5; }
+  }
+  #ev-time .ev-transport { margin-bottom: 0; }
+  .ev-now { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs) var(--cds-gap-lg); font-size: var(--cds-font-size-caption); margin-bottom: var(--cds-gap-sm); }
+  .ev-now-k { color: var(--color-fg-muted); }
+  .ev-now b, .ev-now-state [data-draw] { display: inline-block; text-align: right; font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; }
+  #ev-statebar .ev-now { margin-bottom: 0; }
+  #ev-statebar { padding-top: var(--cds-pad-sm); padding-bottom: var(--cds-pad-sm); }
+  .ev-fold-btn { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: left; }
+  .ev-fold-btn::before { content: '▾'; display: inline-block; width: 1.1em; color: var(--color-fg-muted); }
+  .ev-folded .ev-fold-btn::before { content: '▸'; }
+  .ev-folded > .ev-h2 { margin-bottom: 0; }
+  .ev-folded > :not(.ev-h2) { height: 0 !important; min-height: 0 !important; overflow: hidden !important; visibility: hidden; margin: 0 !important; padding: 0 !important; border: 0 !important; }
+  .ev-grid > .ev-folded { align-self: start; }
+  .ev-tl-sum { cursor: pointer; }
+  #ev-tl:not([open]) > .ev-tl-sum { margin-bottom: 0; }
+  #ev-overview:has(#ev-tl:not([open])) { padding-top: var(--cds-pad-sm); padding-bottom: var(--cds-pad-sm); }
+  .ev-fail { color: var(--color-bad); font-size: var(--cds-font-size-caption); padding: var(--cds-pad-md) 0; }
+</style>
+
+<div class="ev">
+  <header id="ev-head">
+    <h1 class="ev-title">echo_twin radar visualizer</h1>
+    <p class="ev-lede" id="ev-takeaway">At <b class="dash-skeleton" data-draw="fv" data-f="t" data-d="2">—</b> s, the UAV is <b class="dash-skeleton" data-draw="fv" data-f="r1" data-d="2">—</b> m from LW1 and <b class="dash-skeleton" data-draw="fv" data-f="r2" data-d="2">—</b> m from LW2. The expected echo SNR after processing is <b class="dash-skeleton" data-draw="fv" data-f="snr_mono" data-d="1">—</b> dB at LW1 and <b class="dash-skeleton" data-draw="fv" data-f="snr_bi" data-d="1">—</b> dB at LW2; detection needs <b class="dash-skeleton" data-draw="sv" data-f="snr_threshold_db" data-d="0">—</b> dB. Detected now: LW1 <b class="dash-skeleton" data-draw="det" data-rx="LW1" data-source="flight">—</b>, LW2 <b class="dash-skeleton" data-draw="det" data-rx="LW2" data-source="flight">—</b>.</p>
+  </header>
+
+  <div id="ev-sticky"><div id="ev-sticky-in">
+  <section class="ev-card" id="ev-time">
+    <div class="ev-now" role="group" aria-label="UAV state at the chosen time">
+      <span><span class="ev-now-k">Time</span> <b class="dash-skeleton" data-draw="fv" data-f="t" data-d="2" style="min-width:5ch">—</b> s</span>
+      <span><span class="ev-now-k">Lat, lon</span> <b data-draw="fv" data-f="lat" data-d="6" style="min-width:9ch">—</b>, <b data-draw="fv" data-f="lon" data-d="6" style="min-width:10ch">—</b></span>
+      <span><span class="ev-now-k">East, north of take-off</span> <b data-draw="fv" data-f="x" data-d="2" style="min-width:7ch">—</b>, <b data-draw="fv" data-f="y" data-d="2" style="min-width:6ch">—</b> m</span>
+      <span><span class="ev-now-k">Altitude</span> <b data-draw="fv" data-f="alt" data-d="2" style="min-width:6ch">—</b> m</span>
+      <span><span class="ev-now-k">Speed, heading</span> <b data-draw="fv" data-f="speed" data-d="1" style="min-width:4ch">—</b> m/s, <b data-draw="fv" data-f="heading" data-d="1" style="min-width:5ch">—</b>°</span>
+    </div>
+    <div class="dash-skeleton" data-draw="transport" data-source="frames setup"></div>
+  </section>
+
+  <section class="ev-card" id="ev-overview">
+    <details id="ev-tl" open>
+      <summary class="ev-h2 ev-tl-sum">Flight timeline</summary>
+      <div class="ev-scrub dash-skeleton" data-draw="scrub" data-source="frames setup flight"></div>
+      <label class="ev-check"><input type="checkbox" id="ev-cancel-t" checked> Zero-Doppler canceller at LW2</label>
+    </details>
+  </section>
+  <section class="ev-card" id="ev-statebar">
+    <h2 class="ev-h2"><button type="button" class="ev-fold-btn" aria-expanded="true">State at this instant</button></h2>
+    <div class="ev-now ev-now-state" role="group" aria-label="Link and antenna state at the chosen time">
+      <span><span class="ev-now-k">LW1 to UAV</span> <span data-draw="fv" data-f="r1" data-d="2" style="min-width:6ch">—</span> m</span>
+      <span><span class="ev-now-k">UAV to LW2</span> <span data-draw="fv" data-f="r2" data-d="2" style="min-width:6ch">—</span> m</span>
+      <span><span class="ev-now-k">Monostatic path (2R₁)</span> <span data-draw="fv" data-f="path_mono" data-d="2" style="min-width:7ch">—</span> m</span>
+      <span><span class="ev-now-k">Bistatic path (R₁+R₂)</span> <span data-draw="fv" data-f="path_bi" data-d="2" style="min-width:7ch">—</span> m</span>
+      <span><span class="ev-now-k">Echo Doppler at LW1, LW2</span> <span data-draw="fv" data-f="dop_mono" data-d="2" style="min-width:7ch">—</span>, <span data-draw="fv" data-f="dop_bi" data-d="2" style="min-width:6ch">—</span> Hz</span>
+      <span><span class="ev-now-k">Echo power at LW1</span> <span data-draw="fv" data-f="p_mono" data-d="2" style="min-width:7ch">—</span> dBm</span>
+      <span><span class="ev-now-k">Echo power at LW2</span> <span data-draw="fv" data-f="p_bi" data-d="2" style="min-width:7ch">—</span> dBm</span>
+      <span><span class="ev-now-k">Direct path at LW2</span> <span data-draw="fv" data-f="p_direct" data-d="2" style="min-width:6ch">—</span> dBm</span>
+      <span><span class="ev-now-k">Noise per sample</span> <span data-draw="sv" data-f="noise_dbm" data-d="1">—</span> dBm</span>
+      <span><span class="ev-now-k">Antennas</span> <span data-draw="sv" data-f="antenna_elements" data-d="0">—</span>-element Yagi, <span data-draw="sv" data-f="pattern_peak_dbi" data-d="1">—</span> dBi peak, <span data-draw="sv" data-f="hpbw_az_deg" data-d="0">—</span>° × <span data-draw="sv" data-f="hpbw_el_deg" data-d="0">—</span>° beam</span>
+      <span><span class="ev-now-k">Antenna boresight LW1, LW2</span> <span data-draw="sv" data-f="lw1_boresight" data-d="2">—</span>°, <span data-draw="sv" data-f="lw2_boresight" data-d="2">—</span>°</span>
+      <span><span class="ev-now-k">Antenna tilt (up) LW1, LW2</span> <span data-draw="sv" data-f="lw1_tilt" data-d="1">—</span>°, <span data-draw="sv" data-f="lw2_tilt" data-d="1">—</span>°</span>
+      <span><span class="ev-now-k">UAV radar cross-section</span> <span data-draw="sv" data-f="rcs_m2" data-d="3">—</span> m²</span>
+    </div>
+  </section>
+  </div></div>
+
+  <section id="ev-where">
+    <h2 class="ev-h2"><button type="button" class="ev-fold-btn" aria-expanded="true">UAV position</button></h2>
+    <div class="ev-grid ev-grid-map">
+      <div class="ev-card" id="ev-map-card">
+        <h3 class="ev-h3">Top view</h3>
+        <div class="ev-chart ev-map dash-skeleton" data-draw="map" data-source="frames setup"></div>
+      </div>
+      <div class="ev-card" id="ev-front-card">
+        <h3 class="ev-h3">Front view (looking north)</h3>
+        <div class="ev-chart ev-map dash-skeleton" data-draw="mapfront" data-source="frames setup"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="ev-chain-sec">
+    <h2 class="ev-h2"><button type="button" class="ev-fold-btn" aria-expanded="true">I/Q Trace</button></h2>
+    <div class="ev-seg" role="radiogroup" aria-label="Echo path">
+      <label><input type="radio" name="ev-link" value="b" checked><span>LW1 → UAV → LW2, bistatic</span></label>
+      <label><input type="radio" name="ev-link" value="m"><span>LW1 → UAV → LW1, monostatic</span></label>
+    </div>
+    <p class="ev-note">Before noise. Faint dots are the 40 samples of the chirp; they land on only 18 distinct points.</p>
+    <div class="ev-chain">
+      <div class="ev-card" id="ev-stage-tx">
+        <h3 class="ev-h3">1. Transmitted by LW1</h3>
+        <div class="ev-chart ev-ph dash-skeleton" data-draw="phasor" data-stage="tx" data-source="frames setup"></div>
+        <dl class="ev-dl ev-dl-s"><dt>Power</dt><dd><span data-draw="cv" data-stage="tx" data-q="dbm">—</span> dBm</dd><dt>Phase</dt><dd><span data-draw="cv" data-stage="tx" data-q="deg">—</span>°</dd><dt>I, Q</dt><dd><span data-draw="cv" data-stage="tx" data-q="i">—</span>, <span data-draw="cv" data-stage="tx" data-q="q">—</span> √W</dd></dl>
+      </div>
+      <div class="ev-card" id="ev-stage-inc">
+        <h3 class="ev-h3">2. Arriving at the UAV</h3>
+        <div class="ev-chart ev-ph dash-skeleton" data-draw="phasor" data-stage="inc" data-source="frames setup"></div>
+        <dl class="ev-dl ev-dl-s"><dt>Power</dt><dd><span data-draw="cv" data-stage="inc" data-q="dbm">—</span> dBm</dd><dt>Phase</dt><dd><span data-draw="cv" data-stage="inc" data-q="deg">—</span>°</dd><dt>I, Q</dt><dd><span data-draw="cv" data-stage="inc" data-q="i">—</span>, <span data-draw="cv" data-stage="inc" data-q="q">—</span> √W</dd></dl>
+      </div>
+      <div class="ev-card" id="ev-stage-rr">
+        <h3 class="ev-h3">3. Re-radiated by the UAV</h3>
+        <div class="ev-chart ev-ph dash-skeleton" data-draw="phasor" data-stage="rr" data-source="frames setup"></div>
+        <dl class="ev-dl ev-dl-s"><dt>Power</dt><dd><span data-draw="cv" data-stage="rr" data-q="dbm">—</span> dBm</dd><dt>Phase</dt><dd><span data-draw="cv" data-stage="rr" data-q="deg">—</span>°</dd><dt>I, Q</dt><dd><span data-draw="cv" data-stage="rr" data-q="i">—</span>, <span data-draw="cv" data-stage="rr" data-q="q">—</span> √W</dd></dl>
+      </div>
+      <div class="ev-card" id="ev-stage-rx">
+        <h3 class="ev-h3">4. Echo received at <span data-draw="rxname">—</span></h3>
+        <div class="ev-chart ev-ph dash-skeleton" data-draw="phasor" data-stage="rx" data-source="frames setup"></div>
+        <dl class="ev-dl ev-dl-s"><dt>Power</dt><dd><span data-draw="cv" data-stage="rx" data-q="dbm">—</span> dBm</dd><dt>Phase</dt><dd><span data-draw="cv" data-stage="rx" data-q="deg">—</span>°</dd><dt>I, Q</dt><dd><span data-draw="cv" data-stage="rx" data-q="i">—</span>, <span data-draw="cv" data-stage="rx" data-q="q">—</span> √W</dd></dl>
+      </div>
+    </div>
+  </section>
+
+  <section id="ev-rxchirp">
+    <h2 class="ev-h2"><button type="button" class="ev-fold-btn" aria-expanded="true">Received baseband chirp</button></h2>
+    <div class="ev-grid">
+      <div class="ev-card" id="ev-rxchirp-lw1"><h3 class="ev-h3">LW1, monostatic</h3>
+        <div class="dash-skeleton" data-draw="rxchirp" data-rx="LW1" data-source="frames setup"></div></div>
+      <div class="ev-card" id="ev-rxchirp-lw2"><h3 class="ev-h3">LW2, bistatic</h3>
+        <div class="dash-skeleton" data-draw="rxchirp" data-rx="LW2" data-source="frames setup"></div></div>
+    </div>
+  </section>
+
+  <section id="ev-mfop">
+    <h2 class="ev-h2"><button type="button" class="ev-fold-btn" aria-expanded="true">Matched filtering, step by step</button></h2>
+    <div class="ev-seg"><label class="ev-check"><input type="checkbox" id="ev-mfop-clean" checked> Noise-free signal</label></div>
+    <div class="ev-grid">
+      <div class="ev-card" id="ev-mfop-lw1"><h3 class="ev-h3">LW1, monostatic</h3>
+        <div class="dash-skeleton" data-draw="mfop" data-rx="LW1" data-source="frames setup"></div></div>
+      <div class="ev-card" id="ev-mfop-lw2"><h3 class="ev-h3">LW2, bistatic</h3>
+        <div class="dash-skeleton" data-draw="mfop" data-rx="LW2" data-source="frames setup"></div></div>
+    </div>
+  </section>
+
+  <section id="ev-proc">
+    <h2 class="ev-h2"><button type="button" class="ev-fold-btn" aria-expanded="true">Processing chain</button></h2>
+    <div class="ev-seg" role="radiogroup" aria-label="Processing step">
+      <label><input type="radio" name="ev-mode" value="mf1" checked><span>Matched filter, one pulse</span></label>
+      <label><input type="radio" name="ev-mode" value="dop"><span>Doppler spectrum, echo bin</span></label>
+      <label><input type="radio" name="ev-mode" value="rd"><span>Range–Doppler map</span></label>
+      <label class="ev-check" id="ev-zoomrow"><input type="checkbox" id="ev-zoom" checked> Zoom on the echo</label>
+      <label class="ev-check"><input type="checkbox" id="ev-cancel" checked> Zero-Doppler canceller at LW2</label>
+    </div>
+    <div class="ev-blockrow" id="ev-blockrow" hidden>
+      <div class="ev-blocksel dash-skeleton" data-draw="blocksel" data-source="rdmaps"></div>
+      <label class="ev-check"><input type="checkbox" id="ev-follow" checked> Start follows the main time</label>
+    </div>
+    <p class="ev-note" data-draw="proccap">—</p>
+    <div class="ev-grid">
+      <div class="ev-card" id="ev-proc-lw1"><h3 class="ev-h3">LW1, monostatic (range)</h3><div class="ev-chart dash-skeleton" data-draw="proc" data-rx="LW1" data-source="frames rdmaps cpi setup"></div></div>
+      <div class="ev-card" id="ev-proc-lw2"><h3 class="ev-h3">LW2, bistatic (path R₁+R₂)</h3><div class="ev-chart dash-skeleton" data-draw="proc" data-rx="LW2" data-source="frames rdmaps cpi setup"></div></div>
+    </div>
+  </section>
+
+  <section id="ev-dopbin">
+    <h2 class="ev-h2"><button type="button" class="ev-fold-btn" aria-expanded="true">How the range–Doppler map is made: Doppler FFT per range bin</button></h2>
+    <div class="ev-grid">
+      <div class="ev-card" id="ev-dopbin-lw1"><h3 class="ev-h3">LW1, monostatic</h3>
+        <div class="dash-skeleton" data-draw="dopbin" data-rx="LW1" data-source="block_iq frames setup"></div></div>
+      <div class="ev-card" id="ev-dopbin-lw2"><h3 class="ev-h3">LW2, bistatic</h3>
+        <div class="dash-skeleton" data-draw="dopbin" data-rx="LW2" data-source="block_iq frames setup"></div></div>
+    </div>
+  </section>
+
+  <section id="ev-flight">
+    <h2 class="ev-h2"><button type="button" class="ev-fold-btn" aria-expanded="true">Over the flight</button></h2>
+    <p class="ev-note">Each column is the 128-pulse block that contains that time, reduced to its strongest cell over the other axis. Dashed: the engine’s logged echo. Red line: the chosen time; click a map to move it.</p>
+    <div class="ev-grid">
+      <div class="ev-card" id="ev-flight-lw1"><h3 class="ev-h3">LW1, monostatic</h3>
+        <div class="ev-chart dash-skeleton" data-draw="flightmap" data-rx="LW1" data-axis="range" data-source="flight frames setup"></div>
+        <div class="ev-chart dash-skeleton" data-draw="flightmap" data-rx="LW1" data-axis="doppler" data-source="flight frames setup"></div></div>
+      <div class="ev-card" id="ev-flight-lw2"><h3 class="ev-h3">LW2, bistatic, canceller on</h3>
+        <div class="ev-chart dash-skeleton" data-draw="flightmap" data-rx="LW2" data-axis="range" data-source="flight frames setup"></div>
+        <div class="ev-chart dash-skeleton" data-draw="flightmap" data-rx="LW2" data-axis="doppler" data-source="flight frames setup"></div></div>
+    </div>
+    <div class="ev-card ev-valid" id="ev-validation">
+      <h3 class="ev-h3">Measured minus logged</h3>
+      <p class="ev-note ev-vsline">Over the flight, LW1’s echo is off by <b data-draw="vs" data-row="0" data-f="range_mean" data-d="2">—</b> ± <b data-draw="vs" data-row="0" data-f="range_std" data-d="2">—</b> m in range and <b data-draw="vs" data-row="0" data-f="dop_mean" data-d="2">—</b> ± <b data-draw="vs" data-row="0" data-f="dop_std" data-d="2">—</b> Hz in Doppler, over <b data-draw="vs" data-row="0" data-f="blocks" data-d="0">—</b> blocks. LW2’s is off by <b data-draw="vs" data-row="1" data-f="range_mean" data-d="2">—</b> ± <b data-draw="vs" data-row="1" data-f="range_std" data-d="2">—</b> m in bistatic path and <b data-draw="vs" data-row="1" data-f="dop_mean" data-d="2">—</b> ± <b data-draw="vs" data-row="1" data-f="dop_std" data-d="2">—</b> Hz, over <b data-draw="vs" data-row="1" data-f="blocks" data-d="0">—</b> blocks.</p>
+      <div class="ev-grid">
+        <div class="ev-chart dash-skeleton" data-draw="valid" data-q="r" data-source="flight"></div>
+        <div class="ev-chart dash-skeleton" data-draw="valid" data-q="f" data-source="flight"></div>
+      </div>
+      <p class="ev-note">Measured: the strongest cell of each block’s range–Doppler map, refined with a parabola through its neighbours. Counted only where the expected SNR is at least 18 dB and the Doppler is steady; at LW2 also outside the canceller notch (|f_D| above 156 Hz).</p>
+    </div>
+  </section>
+
+  <details class="ev-details" id="ev-how">
+    <summary>How the data and the processing were made</summary>
+    <p>The page reads one echo_twin run: LW1 transmits a 10 µs, 3.2 MHz LFM pulse every 100 µs at 3.5 GHz and receives its own echo; LW2 only receives. Every 0.02 s (a pulse starts at each) the data holds the UAV state and link values logged by the engine, and the first 200 received samples after the pulse start at each tower.</p>
+    <p>Matched filter, one pulse: the browser correlates those 200 samples with the transmitted chirp, with 4× range interpolation. Its output is in dB above the expected noise at the filter output (receiver noise per sample × the chirp energy). The coloured line is a noise-free model of the same pulse: the logged echo (and at LW2 the direct path) delayed by its exact path delay. With the zoom on, filled dots are the outputs at whole-sample shifts (the range bins) and hollow dots are the 4× interpolation points between them. It has no Doppler processing, so the echo is about 19 dB weaker against noise than after the full chain.</p>
+    <p>Range–Doppler map: blocks of 128 pulses (12.8 ms) follow each other back to back from t = 0, as in a receiver. The page stores the block that contains each 0.5 s mark, and the block that contains 27.3 s. Each block was matched-filtered with Hamming-weighted taps and transformed across pulses with a 512-point Doppler FFT (no window), shown from −1 to +1 kHz in dB above the map’s noise level. At LW2 the zero-Doppler canceller subtracts the mean over the 128 pulses, which removes the direct path and anything that does not move. “Doppler spectrum, echo bin” takes the column of that map at the echo’s range bin. By default the page shows the stored block that contains the chosen time, or else the one starting nearest it; the Block start slider picks any stored block.</p>
+    <p>I/Q trace: stage 2 is what a 0 dBi antenna on the UAV would receive (LW1’s power plus its antenna gain toward the UAV, minus free-space loss over R₁); stage 3 adds the reflection gain 10·log₁₀(4πσ/λ²), which has no phase; stage 4 is the logged echo at the radar after free space over R₂ and the receive antenna gain. Each phase is −360° × path length ÷ wavelength, wrapped to ±180°, so stage 4’s phase is the sum of the two path phases. The monostatic and bistatic paths reach the UAV at slightly different instants (light-time), so their stage 2 values can differ in the last digit.</p>
+    <p>Doppler FFT per range bin: the 128-pulse block that contains 27.3 s is stored as complete samples, so your browser repeats the whole chain for it: matched filter per pulse, then for the chosen range bin a 512-point FFT across the 128 pulses (no window), over the full ±5 kHz (± half the 10 kHz pulse rate). The output is in dB above the expected noise after both steps. The bins are 19.5 Hz apart; the resolution is 78 Hz.</p>
+    <p>Range at LW1 is half the round-trip path; at LW2 the axis is the bistatic path R₁+R₂, where the direct path sits at the baseline length. Circles and shaded bands mark the engine’s logged truth.</p>
+  </details>
+</div>
+
+<script>
+(function () {
+  const prev = window.EV || {}; if (prev.timer) clearInterval(prev.timer);   // a re-mounted page starts clean, keeping only the time
+  const EV = window.EV = { i: prev.i == null ? null : prev.i, mode: 'mf1', cancel: true, link: 'b', block: null, zoom: true, dopq: {}, mfk: {}, mfkT: {}, mfClean: true, stackRx: 'LW1', playing: false, timer: null, cache: new Map() };
+  const C = 299792458;
+
+  // ---------- data access ----------
+  function ok(id) { const d = dash.data(id); return d.status === 'ok' ? d.data : null; }
+  function st(id) { return dash.data(id).status; }
+  function setupRow() { const r = ok('setup'); return r && r.length ? r[0] : null; }
+  function nearest(rows, t) { let b = 0, bd = Infinity; for (let i = 0; i < rows.length; i++) { const d = Math.abs(+rows[i].t - t); if (d < bd) { bd = d; b = i; } } return b; }
+  function frame() {
+    const f = ok('frames'); if (!f || !f.length) return null;
+    if (EV.i == null) EV.i = nearest(f, 27.3);
+    EV.i = Math.max(0, Math.min(f.length - 1, EV.i));
+    return f[EV.i];
+  }
+  function blockIndex(rows) { const f = frame(), su = setupRow(); if (!rows || !f) return null;
+    if (EV.block != null) return Math.max(0, Math.min(rows.length - 1, EV.block));
+    const len = su ? +su.block_s : 0.0128, t = +f.t;
+    for (let i = 0; i < rows.length; i++) if (+rows[i].t <= t + 1e-9 && t < +rows[i].t + len - 1e-9) return i;   // the block that contains t
+    return nearest(rows, t); }
+  function rdIndex() { return blockIndex(ok('rdmaps')); }
+  function cached(key, make) { if (!EV.cache.has(key)) EV.cache.set(key, make()); return EV.cache.get(key); }
+  window.EV.redraw = function () { ['fv', 'det', 'transport', 'scrub', 'map', 'mapfront', 'antpat', 'phasor', 'cv', 'chainstep', 'rxchirp', 'mfop', 'blocksel', 'proc', 'proccap', 'flightmap', 'valid'].forEach((n) => dash.draw(n)); };
+  window.EV.set = function (i) { const f = ok('frames'); if (!f) return; EV.i = Math.max(0, Math.min(f.length - 1, i)); EV.redraw(); };
+
+  // ---------- numerics ----------
+  function b64bytes(s) { const bin = atob(s); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
+  function fft(re, im, inv) {
+    const n = re.length;
+    for (let i = 1, j = 0; i < n; i++) { let b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
+    for (let len = 2; len <= n; len <<= 1) {
+      const a = (inv ? 2 : -2) * Math.PI / len, wr = Math.cos(a), wi = Math.sin(a);
+      for (let i = 0; i < n; i += len) { let cr = 1, ci = 0;
+        for (let k = 0; k < len / 2; k++) { const p = i + k, q = p + len / 2;
+          const tr = re[q] * cr - im[q] * ci, ti = re[q] * ci + im[q] * cr;
+          re[q] = re[p] - tr; im[q] = im[p] - ti; re[p] += tr; im[p] += ti;
+          const nr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = nr; } } }
+    if (inv) for (let i = 0; i < n; i++) { re[i] /= n; im[i] /= n; }
+  }
+  function iqOf(row, rx) {
+    return cached('iq' + rx + row.t, () => {
+      const k = rx.toLowerCase(), u = b64bytes(row['iq_' + k]), dv = new DataView(u.buffer), n = u.length / 4, s = +row['iq_scale_' + k];
+      const re = new Float64Array(n), im = new Float64Array(n);
+      for (let i = 0; i < n; i++) { re[i] = dv.getInt16(4 * i, true) * s; im[i] = dv.getInt16(4 * i + 2, true) * s; }
+      return { re, im };
+    });
+  }
+  function chirpOf(su) {
+    return cached('chirp', () => {
+      const u = b64bytes(su.chirp_b64), dv = new DataView(u.buffer), n = +su.chirp_len;
+      const re = new Float64Array(n), im = new Float64Array(n);
+      for (let i = 0; i < n; i++) { re[i] = dv.getFloat32(8 * i, true); im[i] = dv.getFloat32(8 * i + 4, true); }
+      return { re, im };
+    });
+  }
+  function refOf(su) {               // matched-filter taps: the chirp with the range weighting applied (Hamming)
+    return cached('ref', () => {
+      if (!su.mf_taps_b64) return chirpOf(su);
+      const u = b64bytes(su.mf_taps_b64), dv = new DataView(u.buffer), n = +su.chirp_len;
+      const re = new Float64Array(n), im = new Float64Array(n);
+      for (let i = 0; i < n; i++) { re[i] = dv.getFloat32(8 * i, true); im[i] = dv.getFloat32(8 * i + 4, true); }
+      return { re, im };
+    });
+  }
+  const slowWin = (su, P) => d3.range(P).map((p) => (su.doppler_window === 'none' ? 1 : 0.5 - 0.5 * Math.cos(2 * Math.PI * p / (P - 1))));
+  const dopLabel = (su) => (su.doppler_window === 'none' ? 'no window' : 'Hann') + ', 512-point FFT';
+  const rngLabel = (su) => (su.range_window === 'hamming' ? 'Hamming-weighted ' : '') + 'matched filter';
+  function mf1(x, ch, noise) {
+    const N = 256, U = 4, M = N * U;
+    const xr = new Float64Array(N), xi = new Float64Array(N), hr = new Float64Array(N), hi = new Float64Array(N);
+    xr.set(x.re.subarray(0, Math.min(N, x.re.length))); xi.set(x.im.subarray(0, Math.min(N, x.im.length)));
+    hr.set(ch.re); hi.set(ch.im); fft(xr, xi, false); fft(hr, hi, false);
+    const pr = new Float64Array(M), pi = new Float64Array(M);
+    for (let k = 0; k < N; k++) { const r = xr[k] * hr[k] + xi[k] * hi[k], i = xi[k] * hr[k] - xr[k] * hi[k];
+      const d = k < N / 2 ? k : k + M - N; pr[d] = r; pi[d] = i; }
+    fft(pr, pi, true);
+    const nv = (x.re.length - ch.re.length) * U, p = new Float64Array(nv);
+    for (let l = 0; l < nv; l++) p[l] = (pr[l] * U) ** 2 + (pi[l] * U) ** 2;
+    return Array.from(p, (v) => 10 * Math.log10(v / noise + 1e-30));
+  }
+  function mfNoise(su, ch) {         // expected noise power at the matched-filter output: sigma^2 x filter-tap energy
+    let e = 0; for (let k = 0; k < ch.re.length; k++) e += ch.re[k] ** 2 + ch.im[k] ** 2;
+    return Math.pow(10, (+su.noise_dbm - 30) / 10) * e;
+  }
+  function delayedChirp(ch, tauSamples, n, ampl, deg) {   // ideal band-limited delay of the chirp, times a phasor
+    const N = 512, re = new Float64Array(N), im = new Float64Array(N); re.set(ch.re); im.set(ch.im); fft(re, im, false);
+    for (let k = 0; k < N; k++) { const kk = k < N / 2 ? k : k - N, a = -2 * Math.PI * kk * tauSamples / N, c = Math.cos(a), s2 = Math.sin(a);
+      const r = re[k] * c - im[k] * s2; im[k] = re[k] * s2 + im[k] * c; re[k] = r; }
+    fft(re, im, true);
+    const ph = deg * Math.PI / 180, cr = ampl * Math.cos(ph), ci = ampl * Math.sin(ph), out = { re: new Float64Array(n), im: new Float64Array(n) };
+    for (let k = 0; k < n; k++) { out.re[k] = re[k] * cr - im[k] * ci; out.im[k] = re[k] * ci + im[k] * cr; }
+    return out;
+  }
+  function modelOf(f, su, rx) {     // noise-free received samples of the pulse: echo (+ direct path at LW2), from the logged values
+    const mono = rx === 'LW1', pre = mono ? 'm' : 'b', fsu = +su.fs_hz, ch = chirpOf(su), n = iqOf(f, rx).re.length;
+    const ampOf = (dbm) => Math.sqrt(Math.pow(10, (dbm - 30) / 10));
+    return cached('model' + rx + f.t, () => { const e = delayedChirp(ch, (mono ? +f.path_mono : +f.path_bi) / C * fsu, n, ampOf(+f[pre + '_rx_dbm']), +f[pre + '_rx_deg']);
+      if (!mono) { const d = delayedChirp(ch, +su.baseline_m / C * fsu, n, ampOf(+f.p_direct), +su.direct_phase_deg); for (let k = 0; k < n; k++) { e.re[k] += d.re[k]; e.im[k] += d.im[k]; } }
+      return e; });
+  }
+  function upC(z, n, U) {           // band-limited U-times upsampling of the first n complex samples
+    const N = 1 << Math.ceil(Math.log2(n + 8)), M = N * U, re = new Float64Array(N), im = new Float64Array(N);
+    for (let i = 0; i < n; i++) { re[i] = z.re[i]; im[i] = z.im[i]; }
+    fft(re, im, false);
+    const R = new Float64Array(M), I = new Float64Array(M);
+    for (let q = 0; q < N; q++) { const d = q < N / 2 ? q : q + M - N; R[d] = re[q]; I[d] = im[q]; }
+    fft(R, I, true);
+    return { re: Array.from(R.subarray(0, n * U), (v) => v * U), im: Array.from(I.subarray(0, n * U), (v) => v * U) };
+  }
+  const F_DISP = 2;                 // MHz: display carrier that turns I and Q into one real waveform
+  function onCarrier(z, dt) {       // I·cos(2πft) − Q·sin(2πft), t in µs
+    return z.re.map((r, i) => { const a = 2 * Math.PI * F_DISP * i * dt; return r * Math.cos(a) - z.im[i] * Math.sin(a); });
+  }
+  function rdOf(r, key) { return cached(key + r.t, () => b64bytes(r[key])); }
+  const VIR = cached('viridis', () => Array.from({ length: 256 }, (_, i) => d3.color(d3.interpolateViridis(i / 255)).rgb()));
+
+  // ---------- small helpers ----------
+  function fail(el, what) { el.classList.remove('dash-skeleton'); const p = document.createElement('p'); p.className = 'ev-fail'; p.textContent = 'The ' + what + ' did not load, so this part is empty.'; el.replaceChildren(p); }
+  function waiting(ids) { return ids.some((id) => st(id) === 'loading'); }
+  function failed(ids) { return ids.find((id) => st(id) === 'error'); }
+  function tipIn(el) { const t = document.createElement('div'); t.className = 'ev-tip'; t.hidden = true; el.appendChild(t); return t; }
+  function placeTip(el, tip, x, y, lines) {
+    tip.replaceChildren(...lines.map((s) => { const d = document.createElement('div'); d.textContent = s; return d; }));
+    tip.hidden = false; const w = tip.offsetWidth, h = tip.offsetHeight, W = el.clientWidth;
+    tip.style.left = Math.max(0, Math.min(W - w, x + 12)) + 'px'; tip.style.top = Math.max(0, y - h - 8) + 'px';
+  }
+  function mark(node, src, field, row) { node.setAttribute('data-source', src); node.setAttribute('data-field', field); node.setAttribute('data-row', String(row)); return node; }
+  const fmt = (v, d) => (+v).toFixed(d);
+  const supE = (e) => String(e).replace('-', '⁻').replace(/\d/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+  const sci = (v) => { const e = Math.floor(Math.log10(Math.abs(v) || 1e-30)); return fmt(v / Math.pow(10, e), 2) + '×10' + supE(e); };
+  function mkBtn(t, a) { const b = document.createElement('button'); b.type = 'button'; b.className = 'ev-btn'; b.textContent = t; b.setAttribute('aria-label', a); return b; }
+  // fast-time view: which part of the recorded 50 µs a card's charts show; zoom picks the span, the slider scrolls
+  const FT_SPANS = [6.25, 12.5, 25, Infinity];
+  function ftView(key, total, zi) { EV.ftv = EV.ftv || {}; const v = EV.ftv[key] || (EV.ftv[key] = { zi, x0: 0 });
+    v.span = Math.min(FT_SPANS[v.zi], total); v.x0 = Math.max(0, Math.min(total - v.span, v.x0)); return v; }
+  function ftRow(key, redraw) {
+    const row = document.createElement('div'); row.className = 'ev-mfrow';
+    const lab = document.createElement('span'); lab.className = 'ev-lab'; lab.textContent = 'Fast time';
+    const zo = mkBtn('−', 'Zoom out in fast time'), zi = mkBtn('+', 'Zoom in in fast time');
+    const sc = document.createElement('input'); sc.type = 'range'; sc.className = 'ev-range'; sc.min = '0'; sc.step = '0.25'; sc.setAttribute('aria-label', 'Scroll in fast time');
+    const val = document.createElement('span'); val.className = 'ev-val';
+    row.append(lab, zo, zi, sc, val);
+    const zoom = (d) => { const v = EV.ftv[key]; if (!v) return; const c = v.x0 + v.span / 2; v.zi = Math.max(0, Math.min(FT_SPANS.length - 1, v.zi + d));
+      v.x0 = c - Math.min(FT_SPANS[v.zi], 1e9) / 2; redraw(); };
+    zo.addEventListener('click', () => zoom(1)); zi.addEventListener('click', () => zoom(-1));
+    sc.addEventListener('input', () => { const v = EV.ftv[key]; if (v) { v.x0 = +sc.value; redraw(); } });
+    return { row, sync(v, total) { sc.max = String(Math.max(0, total - v.span)); sc.value = String(v.x0); sc.disabled = total - v.span <= 0;
+      zo.disabled = v.span >= total; zi.disabled = v.zi === 0; val.textContent = fmt(v.x0, 2) + '–' + fmt(v.x0 + v.span, 2) + ' µs of ' + fmt(total, 2) + ' µs'; } };
+  }
+  const color = (i) => dash.colors[i % dash.colors.length];
+
+  // line chart: series [{x:[], y:[], color, label}], bands [{x0,x1,label}], vlines [{x,label}]
+  function lineChart(el, o) {
+    const W = el.clientWidth, H = o.height || 240, m = { l: 48, r: 12, t: 22, b: 36 };
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', o.aria);
+    // the y-axis title and the series legend share the top line; when they would collide the legend gets a line of its own
+    const ylabT = svg.append('text').attr('x', m.l).attr('y', 12).attr('text-anchor', 'start').text(o.ylab);
+    const legT = o.series.map((s) => svg.append('text').attr('y', 12).attr('text-anchor', 'end').text(s.label));
+    const legW = legT.reduce((a, t) => a + t.node().getComputedTextLength() + 24, 0);
+    const legY = ylabT.node().getComputedTextLength() + 16 + legW > W - m.l - m.r ? 27 : 12;
+    if (legY > 12) m.t += 15;
+    const x = d3.scaleLinear().domain(o.xdom).range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain(o.ydom).nice().range([H - m.b, m.t]);
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 80)))).call((g) => g.select('.domain').style('stroke', 'var(--cds-chart-axis)')).call((g) => g.selectAll('line').style('stroke', 'var(--cds-chart-axis)'));
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5)).call((g) => g.select('.domain').remove()).call((g) => g.selectAll('line').attr('x2', W - m.l - m.r).style('stroke', 'var(--cds-chart-grid)'));
+    svg.append('text').attr('x', (m.l + W - m.r) / 2).attr('y', H - 4).attr('text-anchor', 'middle').text(o.xlab);
+    let row = 0;
+    // keep a reference label inside the plot: as close to its line as fits between the y axis and the right edge
+    const fitRight = (t, xr) => { const len = t.node().getComputedTextLength(); t.attr('x', Math.max(m.l + 2, Math.min(xr, W - 2 - len))).attr('text-anchor', 'start'); };
+    (o.bands || []).forEach((b) => {
+      const x0 = Math.max(x(b.x0), m.l), x1 = Math.min(x(b.x1), W - m.r); if (x1 <= x0) return;
+      svg.append('rect').attr('x', x0).attr('y', m.t).attr('width', x1 - x0).attr('height', H - m.t - m.b).style('fill', b.color || 'var(--cds-chart-reference)').style('opacity', 0.14);
+      fitRight(svg.append('text').attr('x', x0 + 3).attr('y', m.t + 11 + 13 * row++).text(b.label), x0 + 3, x1 - 3);
+    });
+    (o.vlines || []).forEach((v) => {
+      if (v.x < o.xdom[0] || v.x > o.xdom[1]) return;
+      svg.append('line').attr('x1', x(v.x)).attr('x2', x(v.x)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '4 3');
+      fitRight(svg.append('text').attr('x', x(v.x) + 3).attr('y', m.t + 11 + 13 * row++).text(v.label), x(v.x) + 3, x(v.x) - 3);
+    });
+    const line = d3.line().x((d) => x(d[0])).y((d) => y(Math.max(o.ydom[0], Math.min(o.ydom[1], d[1]))));
+    o.series.forEach((s) => { const pts = s.x.map((xv, i) => [xv, s.y[i]]).filter((d) => d[1] != null && d[0] >= o.xdom[0] && d[0] <= o.xdom[1]);
+      if (s.dots) pts.forEach((d) => svg.append('circle').attr('cx', x(d[0])).attr('cy', y(Math.max(o.ydom[0], Math.min(o.ydom[1], d[1])))).attr('r', 2.4).style('fill', s.color).style('opacity', 0.75));
+      else svg.append('path').datum(pts).attr('d', line).style('fill', 'none').style('stroke', s.color).style('stroke-width', s.width || 1.3).style('stroke-dasharray', s.dash || null); });
+    (o.points || []).forEach((q) => { if (q.x < o.xdom[0] || q.x > o.xdom[1]) return;
+      svg.append('circle').attr('cx', x(q.x)).attr('cy', y(Math.max(o.ydom[0], Math.min(o.ydom[1], q.y)))).attr('r', q.filled ? 3.6 : 3)
+        .style('fill', q.filled ? 'var(--color-fg)' : 'var(--color-bg)').style('stroke', q.filled ? 'none' : q.color).style('stroke-width', 1.4); });
+    let lx = W - m.r; o.series.slice().reverse().forEach((s, k) => { const t = legT[o.series.length - 1 - k].attr('x', lx).attr('y', legY); lx -= t.node().getComputedTextLength() + 18;
+      if (s.dots) svg.append('circle').attr('cx', lx + 9).attr('cy', legY - 4).attr('r', 3).style('fill', s.color);
+      else svg.append('line').attr('x1', lx + 4).attr('x2', lx + 14).attr('y1', legY - 4).attr('y2', legY - 4).style('stroke', s.color).style('stroke-width', 2).style('stroke-dasharray', s.dash || null); lx -= 6; });
+    if (o.tip) {
+      const tip = tipIn(el);
+      svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill', 'transparent')
+        .on('pointermove', (ev) => { const [px, py] = d3.pointer(ev, svg.node()); placeTip(el, tip, px, py, o.tip(x.invert(px))); })
+        .on('pointerleave', () => { tip.hidden = true; });
+    }
+    return { svg, x, y, m, W, H };
+  }
+
+  // heat map: bytes[y * nx + x] (x fastest), value = code * per + off; y grows upward
+  function heat(host, o) {
+    const W = host.clientWidth, H = o.height || 260, m = { l: 64, r: 54, t: o.title ? 30 : 22, b: 36 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const box = document.createElement('div'); box.style.position = 'relative'; box.style.width = W + 'px'; box.style.height = H + 'px'; host.appendChild(box);
+    const cv = document.createElement('canvas'); cv.width = o.nx; cv.height = o.ny;
+    cv.style.position = 'absolute'; cv.style.left = m.l + 'px'; cv.style.top = m.t + 'px'; cv.style.width = pw + 'px'; cv.style.height = ph + 'px'; cv.style.imageRendering = 'pixelated';
+    const ctx = cv.getContext('2d'), img = ctx.createImageData(o.nx, o.ny);
+    for (let yy = 0; yy < o.ny; yy++) for (let xx = 0; xx < o.nx; xx++) {
+      const v = o.bytes[yy * o.nx + xx] * o.per + o.off, ci = Math.max(0, Math.min(255, Math.round((v - o.vmin) / (o.vmax - o.vmin) * 255))), c = VIR[ci], p = ((o.ny - 1 - yy) * o.nx + xx) * 4;
+      img.data[p] = c.r; img.data[p + 1] = c.g; img.data[p + 2] = c.b; img.data[p + 3] = 255; }
+    ctx.putImageData(img, 0, 0); box.appendChild(cv);
+    const svg = d3.select(box).append('svg').attr('width', W).attr('height', H).style('position', 'absolute').style('left', 0).style('top', 0).attr('role', 'img').attr('aria-label', o.aria);
+    const x = d3.scaleLinear().domain([o.x0 - o.dx / 2, o.x0 + (o.nx - 0.5) * o.dx]).range([m.l, m.l + pw]);
+    const y = d3.scaleLinear().domain([o.y0 - o.dy / 2, o.y0 + (o.ny - 0.5) * o.dy]).range([m.t + ph, m.t]);
+    svg.append('g').attr('transform', `translate(0,${m.t + ph})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(pw / 80))));
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5));
+    if (o.title) svg.append('text').attr('x', m.l).attr('y', 14).text(o.title);
+    svg.append('text').attr('x', m.l + pw / 2).attr('y', H - 4).attr('text-anchor', 'middle').text(o.xlab);
+    svg.append('text').attr('transform', `translate(11,${m.t + ph / 2}) rotate(-90)`).attr('text-anchor', 'middle').text(o.ylab);
+    (o.vlines || []).forEach((v, k) => { if (v.x < x.domain()[0] || v.x > x.domain()[1]) return;
+      svg.append('line').attr('x1', x(v.x)).attr('x2', x(v.x)).attr('y1', m.t).attr('y2', m.t + ph).style('stroke', 'var(--color-bad)').style('stroke-dasharray', '4 3');
+      if (v.label) svg.append('text').attr('x', x(v.x) + 3).attr('y', m.t + 12 + 13 * k).style('fill', '#fff').text(v.label); });
+    if (o.circle) svg.append('circle').attr('cx', x(o.circle.x)).attr('cy', y(o.circle.y)).attr('r', 9).style('fill', 'none').style('stroke', 'var(--color-bad)').style('stroke-width', 2);
+    const placed = [];
+    (o.marks || []).forEach((mk) => { if (mk.x < x.domain()[0] || mk.x > x.domain()[1]) return;
+      const cx = x(mk.x), cy = y(mk.y);
+      svg.append('circle').attr('cx', cx).attr('cy', cy).attr('r', mk.r || 6).style('fill', mk.fill || 'none').style('stroke', mk.stroke || '#fff').style('stroke-width', 2);
+      const t = svg.append('text').style('fill', '#fff').style('font-weight', 500).text(mk.label);
+      const put = (w) => { if (w === 'a') t.attr('x', cx).attr('y', cy - 10).attr('text-anchor', 'middle'); else if (w === 'b') t.attr('x', cx).attr('y', cy + 20).attr('text-anchor', 'middle');
+        else if (w === 'r') t.attr('x', cx + 10).attr('y', cy + 4).attr('text-anchor', 'start'); else t.attr('x', cx - 10).attr('y', cy + 4).attr('text-anchor', 'end'); };
+      const order = mk.below ? ['b', 'a', 'r', 'l'] : ['a', 'b', 'r', 'l'];
+      const fits = () => { const b = t.node().getBBox();
+        const inside = b.y >= m.t - 1 && b.y + b.height <= m.t + ph + 1 && b.x >= m.l - 1 && b.x + b.width <= m.l + pw + 1;
+        return inside && !placed.some((q) => !(b.x + b.width < q.x || q.x + q.width < b.x || b.y + b.height < q.y || q.y + q.height < b.y)); };
+      if (!order.some((w) => { put(w); return fits(); })) put(order[0]);
+      placed.push(t.node().getBBox()); });
+    (o.paths || []).forEach((pp) => { const ln = d3.line().defined((d) => d[1] != null && d[1] >= y.domain()[0] && d[1] <= y.domain()[1]).x((d) => x(d[0])).y((d) => y(d[1]));
+      svg.append('path').datum(pp.pts).attr('d', ln).style('fill', 'none').style('stroke', pp.color).style('stroke-width', 1.2).style('stroke-dasharray', pp.dash || null); });
+    const cb = svg.append('g'), cbx = m.l + pw + 12;
+    d3.range(0, 64).forEach((s2) => cb.append('rect').attr('x', cbx).attr('y', m.t + ph - (s2 + 1) * ph / 64).attr('width', 10).attr('height', ph / 64 + 0.5).style('fill', d3.interpolateViridis(s2 / 63)));
+    if (o.cbLabel) cb.append('text').attr('x', cbx).attr('y', m.t - 10).text(o.cbLabel);
+    o.cbTicks.forEach((v) => cb.append('text').attr('x', cbx + 13).attr('y', m.t + ph - (v - o.vmin) / (o.vmax - o.vmin) * ph + 4).text(v));
+    if (!o.cbLabel) cb.append('text').attr('x', cbx).attr('y', m.t - 10).text('dB');
+    const tip = tipIn(box);
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', pw).attr('height', ph).style('fill', 'transparent')
+      .on('pointermove', (ev) => { const [px, py] = d3.pointer(ev, svg.node());
+        const q = Math.max(0, Math.min(o.nx - 1, Math.round((x.invert(px) - o.x0) / o.dx))), r = Math.max(0, Math.min(o.ny - 1, Math.round((y.invert(py) - o.y0) / o.dy)));
+        placeTip(box, tip, px, py, o.tip(q, r, o.bytes[r * o.nx + q] * o.per + o.off)); })
+      .on('pointerleave', () => { tip.hidden = true; })
+      .on('click', (ev) => { if (!o.onClick) return; const [px] = d3.pointer(ev, svg.node()); o.onClick(x.invert(px)); });
+    if (o.onClick) svg.style('cursor', 'pointer');
+  }
+
+  // ---------- drawings ----------
+  dash.draw('fv', (el) => {
+    const f = frame();
+    if (!f) { if (failed(['frames'])) { el.classList.remove('dash-skeleton'); el.textContent = '—'; } return; }
+    el.classList.remove('dash-skeleton');
+    const key = el.getAttribute('data-f'), d = +(el.getAttribute('data-d') || 1);
+    const s = mark(document.createElement('span'), 'frames', key, EV.i); s.textContent = fmt(f[key], d); el.replaceChildren(s);
+  });
+  dash.draw('sv', (el) => {
+    const su = setupRow();
+    if (!su) { if (failed(['setup'])) { el.classList.remove('dash-skeleton'); el.textContent = '—'; } return; }
+    el.classList.remove('dash-skeleton');
+    const key = el.getAttribute('data-f'), d = +(el.getAttribute('data-d') || 1);
+    const s = mark(document.createElement('span'), 'setup', key, 0); s.textContent = fmt(su[key], d); el.replaceChildren(s);
+  });
+
+  // detected or not at the chosen time: the 0.1 s flight row nearest to it
+  const detKey = (rx) => (rx === 'LW2' && !EV.cancel ? 'det_lw2_nc' : 'det_' + rx.toLowerCase());   // LW2 follows the canceller box
+  function flightRowAt(t) { const F = ok('flight'); if (!F || !F.length) return null; const j = nearest(F, t); return { F, j }; }
+  dash.draw('det', (el) => {
+    const fr = frame(), hit = fr ? flightRowAt(+fr.t) : null;
+    if (!hit) { if (failed(['flight'])) { el.classList.remove('dash-skeleton'); el.textContent = '—'; } return; }
+    el.classList.remove('dash-skeleton');
+    const k = detKey(el.getAttribute('data-rx')), v = hit.F[hit.j][k];
+    const s2 = mark(document.createElement('span'), 'flight', k, hit.j); s2.textContent = v == null ? '—' : (+v ? 'yes' : 'no'); el.replaceChildren(s2);
+  });
+
+  // ---------- time bar (sticky): play, slider, clock ----------
+  dash.draw('transport', {
+    mount(el) {
+      const bar = document.createElement('div'); bar.className = 'ev-transport';
+      const btn = document.createElement('button'); btn.className = 'ev-btn'; btn.type = 'button'; btn.textContent = 'Play';
+      const range = document.createElement('input'); range.type = 'range'; range.className = 'ev-range'; range.min = '0'; range.step = '1'; range.setAttribute('aria-label', 'Time');
+      const clock = document.createElement('span'); clock.className = 'ev-clock';
+      bar.append(btn, range, clock); el.replaceChildren(bar);
+      const stop = () => { if (EV.timer) clearInterval(EV.timer); EV.timer = null; EV.playing = false; btn.textContent = 'Play'; };
+      EV.stop = stop;
+      btn.addEventListener('click', () => {
+        if (EV.playing) { stop(); return; }
+        const f = ok('frames'); if (!f) return;
+        if (EV.i >= f.length - 1) EV.i = 0;
+        EV.playing = true; btn.textContent = 'Pause';
+        EV.timer = setInterval(() => { const n = ok('frames'); if (!n || EV.i >= n.length - 1) { stop(); return; } EV.set(EV.i + Math.max(1, Math.round(0.1 / (+(setupRow() || {}).frame_dt_s || 0.1)))); }, 100);
+      });
+      range.addEventListener('input', () => { stop(); EV.set(+range.value); });
+      return { range, clock };
+    },
+    update(el, made) {
+      const f = ok('frames');
+      if (!f) { if (failed(['frames', 'setup'])) fail(el, 'flight data'); return; }
+      el.classList.remove('dash-skeleton');
+      const fr = frame(); made.range.max = String(f.length - 1); made.range.value = String(EV.i);
+      const c = mark(document.createElement('span'), 'frames', 't', EV.i); c.textContent = fmt(fr.t, 2);
+      made.clock.replaceChildren('t = ', c, ' s');
+    },
+    unmount() { if (EV.timer) clearInterval(EV.timer); EV.timer = null; EV.playing = false; }
+  });
+
+  // ---------- flight timeline: path length, echo path loss, detectability, on one time axis ----------
+  // flight timeline rows: each can be collapsed; the normal and the pinned view keep their own choice (SNR starts closed when pinned)
+  const TL_DEF = { free: { len: true, snr: true }, pinned: { len: true, snr: false } };
+  let tlState = (() => { try { const v = JSON.parse(localStorage.getItem('ev-tl-rows') || 'null'); if (v && v.free && v.pinned) return v; } catch (e) { /* storage unavailable */ }
+    return JSON.parse(JSON.stringify(TL_DEF)); })();
+  const tlRows = () => tlState[EV.tlCompact ? 'pinned' : 'free'];
+  const saveTlRows = () => { try { localStorage.setItem('ev-tl-rows', JSON.stringify(tlState)); } catch (e) { /* storage unavailable */ } };
+
+  dash.draw('scrub', (el) => {
+    const f = ok('frames'), su = setupRow(), F = ok('flight');
+    if (!f || !su) { if (failed(['frames', 'setup'])) fail(el, 'flight data'); return; }
+    el.classList.remove('dash-skeleton'); if (!el.clientWidth) return; el.replaceChildren();
+    const fr = frame(), W = el.clientWidth, m = { l: 52, r: 10 }, rowH = 74, open = tlRows();
+    // layout: each row is a clickable title, then its plot when open
+    let cur = 20; const rows = [];
+    ['len', 'snr'].forEach((key) => { const r = { key, ty: cur + 12, open: !!open[key] }; if (r.open) { r.y0 = cur + 24; cur = r.y0 + rowH + 10; } else cur += 24; rows.push(r); });
+    const firstOpen = rows.find((r) => r.open);
+    const stripY = cur + (rows[rows.length - 1].open ? 2 : 8), axisY = stripY + 32, H = axisY + 24, top = firstOpen ? firstOpen.y0 : stripY - 4;
+    const what = [open.len && 'echo path length', open.snr && 'expected echo SNR'].filter(Boolean).join(' and ');
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'group')
+      .attr('aria-label', 'Over the flight: ' + (what ? what + ' at LW1 and LW2, ' : '') + 'the blocks where each tower detects the UAV, and the chosen time');
+    const t = f.map((r) => +r.t), x = d3.scaleLinear().domain([t[0], t[t.length - 1]]).range([m.l, W - m.r]);
+    const L = +su.baseline_m, lam = C / +su.fc_hz;
+    const series = {
+      len: [{ y: f.map((r) => +r.path_mono), c: color(0) }, { y: f.map((r) => +r.path_bi), c: color(1) }, { y: t.map(() => L), c: 'var(--cds-chart-muted)', dash: '5 4' }],
+      snr: [{ y: f.map((r) => +r.snr_mono), c: color(0) }, { y: f.map((r) => +r.snr_bi), c: color(1) }] };
+    const titles = { len: 'Path length (m) · dashed: direct', snr: 'Expected echo SNR (dB) · dashed: ' + fmt(su.snr_threshold_db, 0) + ' dB threshold' };
+    rows.filter((r) => r.open).forEach(({ key, y0 }) => {
+      let lo = d3.min(series[key], (q) => d3.min(q.y)), hi = d3.max(series[key], (q) => d3.max(q.y));
+      if (key === 'snr') { lo = -20; hi = 60; }
+      const y = d3.scaleLinear().domain([lo, hi]).nice(3).range([y0 + rowH, y0]);
+      const clip = (v) => Math.max(y.domain()[0], Math.min(y.domain()[1], v));
+      const ax = d3.axisLeft(y); if (key === 'snr') ax.tickValues([0, 20, 40, 60]); else ax.ticks(3);   // no tick label at the strips
+      svg.append('g').attr('transform', `translate(${m.l},0)`).call(ax).call((g) => g.select('.domain').remove())
+        .call((g) => g.selectAll('line').attr('x2', W - m.l - m.r).style('stroke', 'var(--cds-chart-grid)'));
+      if (key === 'snr') svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(+su.snr_threshold_db)).attr('y2', y(+su.snr_threshold_db)).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '5 4');
+      series[key].forEach((q) => svg.append('path').datum(q.y).attr('d', d3.line().x((_, i) => x(t[i])).y((v) => y(clip(v))))
+        .style('fill', 'none').style('stroke', q.c).style('stroke-width', 1.6).style('stroke-dasharray', q.dash || null));
+    });
+    // dividers between the rows
+    rows.slice(1).forEach((r) => svg.append('line').attr('x1', 0).attr('x2', W).attr('y1', r.ty - 14).attr('y2', r.ty - 14)
+      .style('stroke', 'var(--color-border-line)').style('stroke-width', 1));
+    // detection strips
+    [['LW1', 0, stripY], ['LW2', 1, stripY + 16]].forEach(([lab, ci, yy]) => {
+      svg.append('text').attr('x', m.l - 4).attr('y', yy + 7).attr('text-anchor', 'end').text(lab);
+      svg.append('rect').attr('x', m.l).attr('y', yy).attr('width', W - m.l - m.r).attr('height', 7).style('fill', 'var(--cds-chart-grid)').style('opacity', 0.6);
+      (F || []).forEach((r) => { if (+r[detKey(lab)]) svg.append('rect').attr('x', x(+r.t)).attr('y', yy).attr('width', Math.max(1, x(+r.t + 0.1) - x(+r.t))).attr('height', 7).style('fill', color(ci)); });
+    });
+    svg.append('text').attr('x', W - m.r).attr('y', stripY - 1).attr('text-anchor', 'end').text('detected');
+    svg.append('g').attr('transform', `translate(0,${axisY})`).call(d3.axisBottom(x).ticks(Math.max(4, Math.floor(W / 70))).tickFormat((v) => v + ' s'))
+      .call((g) => g.select('.domain').style('stroke', 'var(--cds-chart-axis)'));
+    let lx = W - m.r; [['LW2 bistatic', 1], ['LW1 monostatic', 0]].forEach(([lab, ci]) => { const tx = svg.append('text').attr('x', lx).attr('y', 10).attr('text-anchor', 'end').text(lab); lx -= tx.node().getComputedTextLength() + 18;
+      svg.append('line').attr('x1', lx + 4).attr('x2', lx + 14).attr('y1', 6).attr('y2', 6).style('stroke', color(ci)).style('stroke-width', 2); lx -= 6; });
+    const px = x(+fr.t);
+    svg.append('line').attr('x1', px).attr('x2', px).attr('y1', top - 2).attr('y2', axisY).style('stroke', 'var(--color-fg)').style('stroke-width', 1.5);
+    const tip = tipIn(el);
+    const seek = (ev) => { const [qx] = d3.pointer(ev, svg.node()); if (EV.stop) EV.stop(); EV.set(nearest(f, x.invert(qx))); };
+    let drag = false;
+    svg.append('rect').attr('x', m.l).attr('y', top).attr('width', W - m.l - m.r).attr('height', axisY - top).style('fill', 'transparent').style('cursor', 'pointer')
+      .on('pointerdown', (ev) => { drag = true; seek(ev); })
+      .on('pointerup pointercancel', () => { drag = false; })
+      .on('pointermove', (ev) => { const [qx, qy] = d3.pointer(ev, svg.node()); const i = nearest(f, x.invert(qx)), r = f[i];
+        const h2 = flightRowAt(+r.t), dl = h2 ? h2.F[h2.j] : null, yn = (v) => (v == null ? '—' : +v ? 'yes' : 'no');
+        placeTip(el, tip, qx, qy, ['t = ' + fmt(r.t, 2) + ' s', 'path: 2R₁ ' + fmt(r.path_mono, 1) + ' m, R₁+R₂ ' + fmt(r.path_bi, 1) + ' m',
+          'expected SNR: LW1 ' + fmt(r.snr_mono, 1) + ' dB, LW2 ' + fmt(r.snr_bi, 1) + ' dB', 'detected: LW1 ' + yn(dl && dl[detKey('LW1')]) + ', LW2 ' + yn(dl && dl[detKey('LW2')])]);
+        if (drag) seek(ev); })
+      .on('pointerleave', () => { tip.hidden = true; drag = false; });
+    // row titles: click (or Enter / Space) to collapse or expand that row
+    const names = { len: 'path length', snr: 'expected echo SNR' };
+    rows.forEach((r) => {
+      const g = svg.append('g').attr('role', 'button').attr('tabindex', 0).attr('data-tl', r.key).attr('aria-expanded', String(r.open))
+        .attr('aria-label', (r.open ? 'Collapse ' : 'Expand ') + names[r.key]).style('cursor', 'pointer');
+      const tx = g.append('text').attr('x', m.l).attr('y', r.ty).text((r.open ? '▾ ' : '▸ ') + titles[r.key]);
+      g.insert('rect', 'text').attr('x', m.l - 4).attr('y', r.ty - 14).attr('width', tx.node().getComputedTextLength() + 8).attr('height', 20).style('fill', 'transparent');
+      const flip = () => { const had = document.activeElement === g.node(); open[r.key] = !r.open; saveTlRows(); dash.draw('scrub');
+        if (had) { const n2 = el.querySelector('[data-tl="' + r.key + '"]'); if (n2) n2.focus(); } };
+      g.on('click', flip).on('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); flip(); } });
+    });
+  });
+
+  dash.draw('map', (el) => {
+    const f = ok('frames'), su = setupRow();
+    if (!f || !su) { if (failed(['frames', 'setup'])) fail(el, 'flight data'); return; }
+    el.classList.remove('dash-skeleton'); el.replaceChildren();
+    const fr = frame(), i = EV.i;
+    const towers = [{ n: 'LW1', x: +su.lw1_x, y: +su.lw1_y, b: +su.lw1_boresight, c: color(0), shape: d3.symbolTriangle, lab: 'LW1, Tx + Rx' },
+                    { n: 'LW2', x: +su.lw2_x, y: +su.lw2_y, b: +su.lw2_boresight, c: color(1), shape: d3.symbolSquare, lab: 'LW2, Rx' }];
+    const xs = f.map((r) => +r.x).concat(towers.map((t) => t.x)), ys = f.map((r) => +r.y).concat(towers.map((t) => t.y));
+    let x0 = d3.min(xs), x1 = d3.max(xs), y0 = d3.min(ys), y1 = d3.max(ys);
+    const pad = 0.18 * Math.max(x1 - x0, y1 - y0, 200); x0 -= pad; x1 += pad; y0 -= pad; y1 += pad;
+    const W = el.clientWidth, m = { l: 44, r: 10, t: 10, b: 34 };
+    const k0 = (W - m.l - m.r) / (x1 - x0); let H = Math.round(Math.min(Math.max(280, (y1 - y0) * k0 + m.t + m.b), 520));
+    const k = Math.min(k0, (H - m.t - m.b) / (y1 - y0)), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    const X = (v) => (m.l + W - m.r) / 2 + (v - cx) * k, Y = (v) => (m.t + H - m.b) / 2 - (v - cy) * k;
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Top view of LW1, LW2, the antenna main lobes and the UAV track with its position at the chosen time');
+    const defs = svg.append('defs'); defs.append('clipPath').attr('id', 'ev-map-clip').append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b);
+    const ux0 = cx - (W - m.l - m.r) / 2 / k, ux1 = cx + (W - m.l - m.r) / 2 / k, uy0 = cy - (H - m.t - m.b) / 2 / k, uy1 = cy + (H - m.t - m.b) / 2 / k;
+    const step = [50, 100, 200, 250, 500, 1000].find((s) => (ux1 - ux0) / s <= Math.max(3, W / 90)) || 1000;
+    const gx = d3.range(Math.ceil(ux0 / step) * step, ux1, step), gy = d3.range(Math.ceil(uy0 / step) * step, uy1, step);
+    const grid = svg.append('g');
+    gx.forEach((v) => { grid.append('line').attr('x1', X(v)).attr('x2', X(v)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-grid)'); grid.append('text').attr('x', X(v)).attr('y', H - m.b + 13).attr('text-anchor', 'middle').text(v); });
+    gy.forEach((v) => { grid.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', Y(v)).attr('y2', Y(v)).style('stroke', 'var(--cds-chart-grid)'); grid.append('text').attr('x', m.l - 4).attr('y', Y(v) + 4).attr('text-anchor', 'end').text(v); });
+    svg.append('text').attr('x', (m.l + W - m.r) / 2).attr('y', H - 4).attr('text-anchor', 'middle').text('East of take-off point (m)');
+    svg.append('text').attr('transform', `translate(11,${(m.t + H - m.b) / 2}) rotate(-90)`).attr('text-anchor', 'middle').text('North (m)');
+    const g = svg.append('g').attr('clip-path', 'url(#ev-map-clip)');
+    const hp = +su.hpbw_az_deg / 2, R = 2 * Math.max(x1 - x0, y1 - y0);
+    towers.forEach((t) => { const pts = [[t.x, t.y]]; for (let a = -hp; a <= hp + 1e-9; a += hp / 12) { const th = (t.b + a) * Math.PI / 180; pts.push([t.x + R * Math.sin(th), t.y + R * Math.cos(th)]); }
+      g.append('path').attr('d', 'M' + pts.map((p) => X(p[0]) + ',' + Y(p[1])).join('L') + 'Z').style('fill', t.c).style('opacity', 0.1);
+      const th = t.b * Math.PI / 180; g.append('line').attr('x1', X(t.x)).attr('y1', Y(t.y)).attr('x2', X(t.x + R * Math.sin(th))).attr('y2', Y(t.y + R * Math.cos(th))).style('stroke', t.c).style('opacity', 0.5); });
+    g.append('line').attr('x1', X(towers[0].x)).attr('y1', Y(towers[0].y)).attr('x2', X(towers[1].x)).attr('y2', Y(towers[1].y)).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '5 4');
+    const line = d3.line().x((r) => X(+r.x)).y((r) => Y(+r.y));
+    g.append('path').datum(f).attr('d', line).style('fill', 'none').style('stroke', 'var(--cds-chart-muted)').style('stroke-width', 2);
+    g.append('path').datum(f.slice(0, i + 1)).attr('d', line).style('fill', 'none').style('stroke', 'var(--color-fg)').style('stroke-width', 2);
+    towers.forEach((t, ti) => { g.append('line').attr('x1', X(t.x)).attr('y1', Y(t.y)).attr('x2', X(+fr.x)).attr('y2', Y(+fr.y)).style('stroke', t.c).style('stroke-dasharray', '2 3');
+      const txt = g.append('text').attr('x', (X(t.x) + X(+fr.x)) / 2 + 4).attr('y', (Y(t.y) + Y(+fr.y)) / 2 - 4).style('fill', t.c).text(fmt(ti ? fr.r2 : fr.r1, 2) + ' m');
+      mark(txt.node(), 'frames', ti ? 'r2' : 'r1', i);
+      g.append('path').attr('d', d3.symbol(t.shape, 120)()).attr('transform', `translate(${X(t.x)},${Y(t.y)})`).style('fill', t.c).style('stroke', 'var(--color-bg)');
+      g.append('text').attr('x', X(t.x)).attr('y', Y(t.y) + 20).attr('text-anchor', 'middle').text(t.lab); });
+    g.append('circle').attr('cx', X(+fr.x)).attr('cy', Y(+fr.y)).attr('r', 7).style('fill', 'var(--color-fg)').style('stroke', 'var(--color-bg)').style('stroke-width', 2);
+    const tip = tipIn(el);
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill', 'transparent')
+      .on('pointermove', (ev) => { const [px, py] = d3.pointer(ev, svg.node()); let b = -1, bd = 400;
+        f.forEach((r, j) => { const d = (X(+r.x) - px) ** 2 + (Y(+r.y) - py) ** 2; if (d < bd) { bd = d; b = j; } });
+        if (b < 0) { tip.hidden = true; el.style.cursor = ''; return; } el.style.cursor = 'pointer';
+        placeTip(el, tip, px, py, ['t = ' + fmt(f[b].t, 2) + ' s', 'click to jump here']); })
+      .on('pointerleave', () => { tip.hidden = true; })
+      .on('click', (ev) => { const [px, py] = d3.pointer(ev, svg.node()); let b = -1, bd = 400;
+        f.forEach((r, j) => { const d = (X(+r.x) - px) ** 2 + (Y(+r.y) - py) ** 2; if (d < bd) { bd = d; b = j; } });
+        if (b >= 0) EV.set(b); });
+  });
+
+  // ---------- signal chain on the I/Q plane ----------
+  const STAGE_Q = { dbm: 2, deg: 2, i: 'e', q: 'e' };
+  function chainVal(stage, q) {       // {src, field, row, value}
+    if (stage === 'tx') { const su = setupRow(); if (!su) return null;
+      const f = { dbm: 'tx_dbm', deg: 'tx_phase_deg', i: 'tx_i_sqrtw', q: 'tx_q_sqrtw' }[q]; return { src: 'setup', field: f, row: 0, value: +su[f] }; }
+    const fr = frame(); if (!fr) return null; const f = EV.link + '_' + stage + '_' + q;
+    return { src: 'frames', field: f, row: EV.i, value: +fr[f] };
+  }
+  const fmtq = (v, q) => (STAGE_Q[q] === 'e' ? (v === 0 ? '0' : v.toExponential(4)) : v.toFixed(STAGE_Q[q]));
+  dash.draw('rxname', (el) => { el.textContent = EV.link === 'b' ? 'LW2' : 'LW1'; });
+  dash.draw('cv', (el) => {
+    const v = chainVal(el.getAttribute('data-stage'), el.getAttribute('data-q'));
+    if (!v) { if (failed(['frames', 'setup'])) el.textContent = '—'; return; }
+    const sp = mark(document.createElement('span'), v.src, v.field, v.row); sp.textContent = fmtq(v.value, el.getAttribute('data-q')); el.replaceChildren(sp);
+  });
+  dash.draw('chainstep', (el) => {
+    const fr = frame(), su = setupRow(); if (!fr || !su) return;
+    const L = EV.link, rx = L === 'b' ? 'LW2' : 'LW1', st = el.getAttribute('data-stage');
+    const n = (field, d) => { const sp = mark(document.createElement('span'), 'frames', L + '_' + field, EV.i); sp.textContent = fmt(fr[L + '_' + field], d); return sp; };
+    const sv = (field, d) => { const sp = mark(document.createElement('span'), 'setup', field, 0); sp.textContent = fmt(su[field], d); return sp; };
+    if (st === 'tx') el.replaceChildren('The transmitter output before the antenna. This first chirp sample is the phase reference.');
+    else if (st === 'inc') el.replaceChildren('LW1 antenna gain toward the UAV: ', n('gt', 2), ' dBi. Free space over ', n('r1', 1), ' m: −', n('pl1', 2), ' dB. The path turns the phase by ', n('ph1', 2), '°.');
+    else if (st === 'rr') el.replaceChildren('Reflection gain for σ = ', sv('rcs_m2', 3), ' m²: +', n('gsig', 2), ' dB. The real RCS adds no phase, so the arrow only grows.');
+    else el.replaceChildren('Free space over ', n('r2', 1), ' m to ' + rx + ': −', n('pl2', 2), ' dB. ' + rx + ' antenna gain toward the UAV: ', n('gr', 2), ' dBi. The second path adds ', n('ph2', 2), '°.');
+  });
+  dash.draw('phasor', (el) => {
+    const su = setupRow(), fr = frame(), stage = el.getAttribute('data-stage');
+    if (!su || !fr) { if (failed(['frames', 'setup'])) fail(el, 'flight data'); return; }
+    el.classList.remove('dash-skeleton'); el.replaceChildren();
+    const vi = chainVal(stage, 'i').value, vq = chainVal(stage, 'q').value, amp = Math.hypot(vi, vq) || 1e-30;
+    const ex = Math.floor(Math.log10(amp)), sc = Math.pow(10, -ex), lim = Math.ceil(amp * sc * 1.25 * 2) / 2;
+    const ch = chirpOf(su), dots = Array.from(ch.re, (r, k) => [(r * vi - ch.im[k] * vq) * sc, (r * vq + ch.im[k] * vi) * sc]);
+    const Wd = el.clientWidth, S = Math.max(180, Math.min(Wd, 300)), m = { l: 34, r: 8, t: 8, b: 42 }, P = S - m.l - m.r;
+    const sup = (e) => String(e).replace('-', '⁻').replace(/\d/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+    const svg = d3.select(el).append('svg').attr('width', S).attr('height', P + m.t + m.b).attr('role', 'img')
+      .attr('aria-label', 'I/Q plane at stage ' + stage + ': arrow from the origin to the first pulse sample, dots for the 40 chirp samples');
+    const x = d3.scaleLinear().domain([-lim, lim]).range([m.l, m.l + P]), y = d3.scaleLinear().domain([-lim, lim]).range([m.t + P, m.t]);
+    svg.append('g').attr('transform', `translate(0,${m.t + P})`).call(d3.axisBottom(x).ticks(4)).call((g) => g.selectAll('line').attr('y2', -P).style('stroke', 'var(--cds-chart-grid)')).call((g) => g.select('.domain').remove());
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4)).call((g) => g.selectAll('line').attr('x2', P).style('stroke', 'var(--cds-chart-grid)')).call((g) => g.select('.domain').remove());
+    svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', m.t).attr('y2', m.t + P).style('stroke', 'var(--cds-chart-axis)');
+    svg.append('line').attr('x1', m.l).attr('x2', m.l + P).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--cds-chart-axis)');
+    svg.append('text').attr('x', m.l + P / 2).attr('y', m.t + P + 38).attr('text-anchor', 'middle').text('I (×10' + sup(ex) + ' √W)');
+    svg.append('text').attr('x', m.l + 4).attr('y', m.t + 10).text('Q');
+    const c = stage === 'tx' ? 'var(--color-fg)' : stage === 'rx' ? color(EV.link === 'b' ? 1 : 0) : color(2);
+    svg.append('circle').attr('cx', x(0)).attr('cy', y(0)).attr('r', x(amp * sc) - x(0)).style('fill', 'none').style('stroke', c).style('stroke-dasharray', '3 3').style('opacity', 0.6);
+    svg.selectAll('circle.ev-dot').data(dots).enter().append('circle').attr('class', 'ev-dot').attr('cx', (d) => x(d[0])).attr('cy', (d) => y(d[1])).attr('r', 2.2).style('fill', c).style('opacity', 0.35);
+    const id = 'ev-arrow-' + stage;
+    svg.append('defs').append('marker').attr('id', id).attr('viewBox', '0 0 10 10').attr('refX', 9).attr('refY', 5).attr('markerWidth', 7).attr('markerHeight', 7).attr('orient', 'auto-start-reverse')
+      .append('path').attr('d', 'M0,0 L10,5 L0,10 z').style('fill', c);
+    svg.append('line').attr('x1', x(0)).attr('y1', y(0)).attr('x2', x(vi * sc)).attr('y2', y(vq * sc)).style('stroke', c).style('stroke-width', 2.4).attr('marker-end', `url(#${id})`);
+    const tip = tipIn(el);
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', P).attr('height', P).style('fill', 'transparent')
+      .on('pointermove', (ev) => { const [px, py] = d3.pointer(ev, svg.node()); let b = 0, bd = Infinity;
+        dots.forEach((d, k) => { const dd = (x(d[0]) - px) ** 2 + (y(d[1]) - py) ** 2; if (dd < bd) { bd = dd; b = k; } });
+        placeTip(el, tip, px, py, ['chirp sample ' + b + (b === 0 ? ' (the arrow)' : ''), 'I ' + dots[b][0].toFixed(3) + ', Q ' + dots[b][1].toFixed(3) + ' ×10' + sup(ex) + ' √W']); })
+      .on('pointerleave', () => { tip.hidden = true; });
+  });
+
+  dash.draw('blocksel', {
+    mount(el) {
+      const lab = document.createElement('span'); lab.className = 'ev-lab'; lab.textContent = 'Block start';
+      const range = document.createElement('input'); range.type = 'range'; range.className = 'ev-range'; range.min = '0'; range.step = '1'; range.setAttribute('aria-label', 'Start time of the 128-pulse block');
+      const val = document.createElement('span'); val.className = 'ev-val';
+      el.replaceChildren(lab, range, val);
+      range.addEventListener('input', () => { EV.block = +range.value; EV.syncFollow(false); dash.draw('blocksel'); dash.draw('proc'); dash.draw('proccap'); });
+      return { range, val };
+    },
+    update(el, made) {
+      const R = ok('rdmaps'); if (!R) { if (failed(['rdmaps'])) fail(el, 'block list'); return; }
+      el.classList.remove('dash-skeleton');
+      const j = rdIndex(); made.range.max = String(R.length - 1); made.range.value = String(j);
+      const sp = mark(document.createElement('span'), 'rdmaps', 't', j); sp.textContent = fmt(R[j].t, 4); made.val.replaceChildren(sp, ' s');
+    }
+  });
+
+  dash.draw('proccap', (el) => {
+    const r = ok('rdmaps'), f = frame(), su = setupRow();
+    if (!f || !su) { return; }
+    const ft = mark(document.createElement('span'), 'frames', 't', EV.i); ft.textContent = fmt(f.t, 2);
+    if (EV.mode === 'ftst') { const cp = ok('cpi'); if (!cp) { el.textContent = '—'; return; }
+      const jj = blockIndex(cp), tt = mark(document.createElement('span'), 'cpi', 't', jj); tt.textContent = fmt(cp[jj].t, 4);
+      el.replaceChildren('128 pulses (12.8 ms) starting at ', tt, ' s, before the Doppler FFT: each row is one pulse. The matched filter turns each row into a range profile, and the echo becomes a stripe; its samples down that stripe rotate at the echo’s Doppler, which the Doppler FFT then measures.'); return; }
+    if (EV.mode !== 'mf1' && !r) { el.textContent = '—'; return; }
+    const j = r ? rdIndex() : 0, t = mark(document.createElement('span'), 'rdmaps', 't', j); if (r) t.textContent = fmt(r[j].t, 4);
+    if (EV.mode === 'mf1') el.replaceChildren('One pulse, sent at ', ft, ' s: the 200 received samples after the pulse start (50 µs), correlated with the transmitted chirp, against a noise-free model of the same pulse. ' + (EV.zoom ? 'Filled dots: whole-sample shifts (range bins, 37.5 m at LW1, 75 m of path at LW2). Hollow dots: the 4× interpolation points between them.' : 'Without Doppler processing the echo stands about 19 dB lower against the noise than after the full chain.'));
+    else if (EV.mode === 'mfcpi') el.replaceChildren('128 pulses (12.8 ms) starting at ', t, ' s: range profile at the Doppler bin nearest the echo’s logged Doppler.');
+    else if (EV.mode === 'dop') el.replaceChildren('128 pulses (12.8 ms) starting at ', t, ' s: the Doppler FFT of the echo’s range bin. Bins are 19.5 Hz apart (512-point FFT); the resolution is 78 Hz (1 ÷ 12.8 ms). Measured: the peak bin refined with a parabola.');
+    else el.replaceChildren('128 pulses (12.8 ms) starting at ', t, ' s, in dB above the map’s noise level. Circle: the engine’s logged echo.');
+  });
+
+  dash.draw('proc', (el) => {
+    const f = frame(), su = setupRow(), R = ok('rdmaps'), dop = EV.mode === 'mfcpi' || EV.mode === 'rd' || EV.mode === 'dop', need = dop ? ['frames', 'setup', 'rdmaps'] : ['frames', 'setup'];
+    if (!f || !su || (dop && !R)) { const bad = failed(need); if (bad) fail(el, bad === 'rdmaps' ? 'range–Doppler data' : 'flight data'); return; }
+    el.classList.remove('dash-skeleton'); el.replaceChildren();
+    const rx = el.getAttribute('data-rx'), mono = rx === 'LW1', fs = +su.fs_hz;
+    const unit = mono ? C / 2 / fs : C / fs, xmax = mono ? 1000 : 1500, xlab = mono ? 'range (m)' : 'bistatic path R₁+R₂ (m)';
+    if (EV.mode === 'mf1') {
+      const ch = chirpOf(su), ref = refOf(su), x = iqOf(f, rx), noise = mfNoise(su, ref), n = x.re.length, fsu = +su.fs_hz;
+      const pre = mono ? 'm' : 'b', ampOf = (dbm) => Math.sqrt(Math.pow(10, (dbm - 30) / 10));
+      const model = cached('model' + rx + f.t, () => { const e = delayedChirp(ch, (mono ? +f.path_mono : +f.path_bi) / C * fsu, n, ampOf(+f[pre + '_rx_dbm']), +f[pre + '_rx_deg']);
+        if (!mono) { const d = delayedChirp(ch, +su.baseline_m / C * fsu, n, ampOf(+f.p_direct), +su.direct_phase_deg); for (let k = 0; k < n; k++) { e.re[k] += d.re[k]; e.im[k] += d.im[k]; } }
+        return e; });
+      const db = mf1(x, ref, noise), dbm = mf1(model, ref, noise), xr = db.map((_, l) => l / 4 * unit);
+      const truth = mono ? +f.path_mono / 2 : +f.path_bi, vl = [{ x: truth, label: 'echo ' + fmt(truth, 1) + ' m' }];
+      if (!mono) vl.unshift({ x: +su.baseline_m, label: 'direct' });
+      let xd = [0, xmax], yd = [-15, Math.max(30, d3.max(db) + 3)], pts = [];
+      if (EV.zoom) {
+        const w = mono ? 140 : 260; xd = [Math.max(0, truth - w), truth + w];
+        let pk = -99; xr.forEach((r, l) => { if (r >= xd[0] && r <= xd[1]) pk = Math.max(pk, dbm[l]); });
+        yd = [pk - 30, pk + 8];
+        xr.forEach((r, l) => { if (r >= xd[0] && r <= xd[1]) pts.push({ x: r, y: dbm[l], filled: l % 4 === 0, color: color(mono ? 0 : 1) }); });
+      }
+      lineChart(el, { aria: 'One-pulse matched filter output at ' + rx + ', received and noise-free model', height: 250, xdom: xd, ydom: yd,
+        xlab, ylab: 'dB above noise', vlines: vl, points: pts,
+        series: [{ x: xr, y: db, color: 'var(--cds-chart-muted)', label: 'received (with noise)' }, { x: xr, y: dbm, color: color(mono ? 0 : 1), label: 'noise-free model' }],
+        tip: (xv) => { const l = Math.max(0, Math.min(db.length - 1, Math.round(xv / unit * 4)));
+          return [fmt(xr[l], 2) + ' m, shift ' + fmt(l / 4, 2) + (l % 4 === 0 ? ' (range bin)' : ' (interpolated)'), 'received ' + fmt(db[l], 1) + ' dB, model ' + fmt(dbm[l], 1) + ' dB']; } });
+      return;
+    }
+    if (EV.mode === 'ftst') {
+      const CP = ok('cpi'); if (!CP) { if (failed(['cpi'])) fail(el, 'fast/slow-time data'); else el.classList.add('dash-skeleton'); return; }
+      const k = mono ? 'lw1' : 'lw2', cr = CP[blockIndex(CP)], fr2 = ok('frames')[nearest(ok('frames'), +cr.t + +su.block_s / 2)];
+      const n = +su.cpi_pulses, nft = +su.ft_samples, nb = +su[mono ? 'rd_bins_lw1' : 'rd_bins_lw2'], step2 = +su[mono ? 'rd_step_lw1_m' : 'rd_step_lw2_m'];
+      const per = +su.rd_db_per_code, off = +su.rd_db_offset, us = 1e6 / fs;
+      const tau = (mono ? +fr2.path_mono : +fr2.path_bi) / C * 1e6, vl = [{ x: tau, label: 'echo starts' }];
+      if (!mono) vl.unshift({ x: +su.baseline_m / C * 1e6, label: 'direct starts' });
+      heat(el, { nx: nft, ny: n, bytes: cached('ft' + k + cr.t, () => b64bytes(cr['ft_' + k])), per, off, x0: 0, dx: us, y0: 0, dy: 1, vmin: -10, vmax: 20, cbTicks: [-10, 0, 10, 20],
+        height: 230, title: 'Received |x|², before the matched filter', xlab: 'fast time after the pulse start (µs)', ylab: 'pulse (slow time)', vlines: vl,
+        aria: 'Received power per sample, fast time across and pulses up, at ' + rx,
+        tip: (q, r, v) => ['pulse ' + r + ', sample ' + q + ' (' + fmt(q * us, 2) + ' µs)', fmt(v, 2) + ' dB above noise'] });
+      heat(el, { nx: nb, ny: n, bytes: cached('mf' + k + cr.t, () => b64bytes(cr['mf_' + k])), per, off, x0: 0, dx: step2, y0: 0, dy: 1, vmin: -10, vmax: 35, cbTicks: [-10, 0, 10, 20, 30],
+        height: 230, title: 'After the matched filter', xlab, ylab: 'pulse (slow time)', vlines: [{ x: +cr['st_bin_' + k + '_m'], label: 'echo bin' }],
+        aria: 'Matched filter output per pulse at ' + rx + ', range across and pulses up',
+        tip: (q, r, v) => ['pulse ' + r + ', ' + fmt(q * step2, 1) + ' m', fmt(v, 2) + ' dB above noise'] });
+      const sv = cached('st' + k + cr.t, () => { const u = b64bytes(cr['st_' + k]), dv = new DataView(u.buffer), m2 = u.length / 8;
+        return { re: Array.from({ length: m2 }, (_, q) => dv.getFloat32(8 * q, true)), im: Array.from({ length: m2 }, (_, q) => dv.getFloat32(8 * q + 4, true)) }; });
+      const pk = d3.range(sv.re.length), fd = mono ? +fr2.dop_mono : +fr2.dop_bi, pri = +su.pri_us * 1e-6;
+      const a0 = d3.mean(pk, (q) => Math.hypot(sv.re[q], sv.im[q])), ph0 = Math.atan2(sv.im[0], sv.re[0]);
+      const model = pk.map((q) => a0 * Math.cos(ph0 + 2 * Math.PI * fd * pri * q)), lim = Math.max(2, d3.max(pk, (q) => Math.max(Math.abs(sv.re[q]), Math.abs(sv.im[q])))) * 1.1;
+      const tms = pk.map((p) => p * 0.1);
+      lineChart(el, { aria: 'Slow-time waveform in the echo range bin at ' + rx, height: 210, xdom: [0, tms[tms.length - 1]], ydom: [-lim, lim],
+        xlab: 'slow time (ms), one sample per pulse', ylab: 'echo bin waveform |z|·cos(φ), × noise rms',
+        series: [{ x: tms, y: sv.re, color: color(mono ? 0 : 1), label: 'slow-time waveform' },
+                 { x: tms, y: model, color: 'var(--color-fg)', label: 'cosine at the logged Doppler', dash: '3 3', width: 1 }],
+        tip: (xv) => { const q = Math.max(0, Math.min(pk.length - 1, Math.round(xv * 10))); return [fmt(tms[q], 1) + ' ms (pulse ' + q + ')', 'waveform ' + fmt(sv.re[q], 2)]; } });
+      return;
+    }
+    const j = rdIndex(), row = R[j], fr = ok('frames')[nearest(ok('frames'), +row.t + +su.block_s / 2)];
+    const key = mono ? 'rd_lw1' : (EV.cancel ? 'rd_lw2' : 'rd_lw2_raw'), bytes = rdOf(row, key);
+    const nr = +su[mono ? 'rd_bins_lw1' : 'rd_bins_lw2'], nd = +su.rd_doppler_bins, step = +su[mono ? 'rd_step_lw1_m' : 'rd_step_lw2_m'];
+    const d0 = +su.rd_doppler_first_hz, dstep = +su.rd_doppler_step_hz, off = +su.rd_db_offset, per = +su.rd_db_per_code;
+    const tr = mono ? +fr.path_mono / 2 : +fr.path_bi, td = mono ? +fr.dop_mono : +fr.dop_bi;
+    if (EV.mode === 'dop') {
+      const q = Math.max(0, Math.min(nr - 1, Math.round(tr / step))), fx = d3.range(nd).map((d) => d0 + d * dstep), db = fx.map((_, d) => bytes[d * nr + q] * per + off);
+      let pk = 0; db.forEach((v, d) => { if (v > db[pk]) pk = d; });
+      const a0 = db[pk - 1], b0 = db[pk], c0 = db[pk + 1], den = a0 - 2 * b0 + c0, fpk = d0 + (pk + (pk > 0 && pk < nd - 1 && den ? 0.5 * (a0 - c0) / den : 0)) * dstep;
+      const bands = !mono && EV.cancel ? [{ x0: -2 / +su.block_s, x1: 2 / +su.block_s, label: 'canceller notch', color: 'var(--cds-chart-muted)' }] : [];
+      lineChart(el, { aria: 'Doppler spectrum of the echo range bin at ' + rx, height: 250, xdom: [d0, d0 + (nd - 1) * dstep], ydom: [-10, Math.max(40, b0 + 6)],
+        xlab: 'Doppler (Hz)', ylab: 'dB above noise, at ' + fmt(q * step, 1) + ' m', bands,
+        vlines: [{ x: td, label: 'logged ' + fmt(td, 1) + ' Hz' }, { x: fpk, label: 'measured ' + fmt(fpk, 1) + ' Hz' }],
+        series: [{ x: fx, y: db, color: color(mono ? 0 : 1), label: dopLabel(su) + ' of 128 pulses' }],
+        tip: (xv) => { const d = Math.max(0, Math.min(nd - 1, Math.round((xv - d0) / dstep))); return [fmt(fx[d], 1) + ' Hz (bin ' + (d + Math.round(d0 / dstep)) + ')', fmt(db[d], 1) + ' dB above noise']; } });
+      return;
+    }
+    if (EV.mode === 'mfcpi') {
+      const di = Math.max(0, Math.min(nd - 1, Math.round((td - d0) / dstep)));
+      const xr = d3.range(nr).map((q) => q * step), db = d3.range(nr).map((q) => bytes[di * nr + q] * per + off);
+      const vl = [{ x: tr, label: 'echo' }]; if (!mono) vl.unshift({ x: +su.baseline_m, label: 'direct' });
+      lineChart(el, { aria: 'Range profile after matched filter and Doppler processing at ' + rx, height: 240, xdom: [0, xmax], ydom: [-10, 50],
+        xlab, ylab: 'dB above noise, at ' + fmt(d0 + di * dstep, 1) + ' Hz', series: [{ x: xr, y: db, color: color(mono ? 0 : 1), label: '128 pulses' }], vlines: vl,
+        tip: (xv) => { const q = Math.max(0, Math.min(nr - 1, Math.round(xv / step))); return [fmt(xr[q], 1) + ' m', fmt(db[q], 1) + ' dB']; } });
+      return;
+    }
+    // range–Doppler heat map
+    heat(el, { nx: nr, ny: nd, bytes, per, off, x0: 0, dx: step, y0: d0, dy: dstep, vmin: 0, vmax: 45, cbTicks: [0, 15, 30, 45], height: 280,
+      xlab, ylab: 'Doppler (Hz)', circle: tr <= nr * step ? { x: tr, y: td } : null, aria: 'Range–Doppler map at ' + rx + ' with the logged echo circled',
+      tip: (q, d, v) => [fmt(q * step, 1) + ' m, ' + fmt(d0 + d * dstep, 1) + ' Hz', fmt(v, 2) + ' dB above noise'] });
+  });
+
+  // ---------- Doppler FFT per range bin, from the block's recorded samples ----------
+  function blockMF(row, k, su, cancel) {          // 128 pulses -> matched filter (4x) -> [pulse][bin], optional canceller
+    return cached('bmf' + k + row.t + (cancel ? 'c' : ''), () => {
+      const u = b64bytes(row['iq_' + k]), dv = new DataView(u.buffer), sc = +row['iq_scale_' + k], P = +su.cpi_pulses, npri = Math.round(+su.pri_us * 1e-6 * +su.fs_hz);
+      const nb = +su[k === 'lw1' ? 'rd_bins_lw1' : 'rd_bins_lw2'], ch = refOf(su), N = 512, U = 4, M = N * U;
+      const hr = new Float64Array(N), hi = new Float64Array(N); hr.set(ch.re); hi.set(ch.im); fft(hr, hi, false);
+      const re = Array.from({ length: P }, () => new Float64Array(nb)), im = Array.from({ length: P }, () => new Float64Array(nb));
+      for (let p = 0; p < P; p++) {
+        const xr = new Float64Array(N), xi = new Float64Array(N);
+        for (let n = 0; n < npri; n++) { const o = 4 * (p * npri + n); xr[n] = dv.getInt16(o, true) * sc; xi[n] = dv.getInt16(o + 2, true) * sc; }
+        fft(xr, xi, false);
+        const pr = new Float64Array(M), pi = new Float64Array(M);
+        for (let q = 0; q < N; q++) { const a = xr[q] * hr[q] + xi[q] * hi[q], b = xi[q] * hr[q] - xr[q] * hi[q], d = q < N / 2 ? q : q + M - N; pr[d] = a; pi[d] = b; }
+        fft(pr, pi, true);
+        for (let q = 0; q < nb; q++) { re[p][q] = pr[q] * U; im[p][q] = pi[q] * U; }
+      }
+      if (cancel) for (let q = 0; q < nb; q++) { let mr = 0, mi = 0; for (let p = 0; p < P; p++) { mr += re[p][q]; mi += im[p][q]; }
+        mr /= P; mi /= P; for (let p = 0; p < P; p++) { re[p][q] -= mr; im[p][q] -= mi; } }
+      return { re, im, nb, P };
+    });
+  }
+  function dopplerFFT(zr, zi, Nd, win) {           // window across pulses (none or Hann, from the setup), Nd-point FFT, fftshift
+    const P = zr.length, xr = new Float64Array(Nd), xi = new Float64Array(Nd);
+    let w2 = 0; for (let p = 0; p < P; p++) { const w = win[p]; xr[p] = w * zr[p]; xi[p] = w * zi[p]; w2 += w * w; }
+    fft(xr, xi, false);
+    const pw = new Float64Array(Nd); for (let k = 0; k < Nd; k++) { const s2 = (k + Nd / 2) % Nd; pw[k] = xr[s2] ** 2 + xi[s2] ** 2; }
+    return { pw, w2 };
+  }
+  function stackPlot(host, mf, step, q, pHi, rms, colr, mono, rx) {
+    const W = host.clientWidth || 400, m = { l: 52, r: 12 }, rh = 30, P = mf.P, H = P * rh + 8;
+    const x = d3.scaleLinear().domain([-step / 2, (mf.nb - 0.5) * step]).range([m.l, W - m.r]);
+    const amp = Math.max(4, d3.max(mf.re, (r) => Math.abs(r[q]) / rms) || 4), ys = (rh * 0.48) / amp;
+    const hdr = document.createElement('div'), sc = document.createElement('div'); sc.className = 'ev-scroll'; sc.setAttribute('tabindex', '0');
+    sc.setAttribute('aria-label', 'Matched-filter outputs of all 128 pulses, scrollable'); host.append(hdr, sc);
+    const ax = d3.select(hdr).append('svg').attr('width', W).attr('height', 46).attr('role', 'img').attr('aria-label', (mono ? 'Range' : 'Bistatic path') + ' axis');
+    ax.append('g').attr('transform', 'translate(0,42)').call(d3.axisTop(x).ticks(Math.max(3, Math.floor((W - m.l - m.r) / 80))));
+    ax.append('text').attr('x', 2).attr('y', 12).text(mono ? 'range (m)' : 'R₁+R₂ (m)');
+    const svg = d3.select(sc).append('svg').attr('width', W - 2).attr('height', H).attr('role', 'img')
+      .attr('aria-label', '128 matched-filter outputs stacked by pulse at ' + rx + ', chosen range bin highlighted');
+    svg.append('rect').attr('x', x((q - 0.5) * step)).attr('y', 0).attr('width', Math.max(2, x(step) - x(0))).attr('height', H).style('fill', 'var(--color-bad)').style('opacity', 0.12);
+    const line = d3.line().x((dd) => x(dd[0])).y((dd) => dd[1]);
+    for (let p = 0; p < P; p++) {
+      const y0 = 4 + p * rh + rh / 2, re = mf.re[p];
+      if (p === pHi) svg.append('rect').attr('x', m.l).attr('y', y0 - rh / 2).attr('width', W - m.l - m.r).attr('height', rh).style('fill', colr).style('opacity', 0.08);
+      svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y0).attr('y2', y0).style('stroke', 'var(--cds-chart-grid)');
+      svg.append('text').attr('x', m.l - 6).attr('y', y0 + 4).attr('text-anchor', 'end').text('p ' + p);
+      const pts = []; for (let b = 0; b < mf.nb; b++) pts.push([b * step, y0 - Math.max(-amp, Math.min(amp, re[b] / rms)) * ys]);
+      svg.append('path').datum(pts).attr('d', line).style('fill', 'none').style('stroke', colr).style('stroke-width', 1);
+      svg.append('circle').attr('cx', x(q * step)).attr('cy', y0 - Math.max(-amp, Math.min(amp, re[q] / rms)) * ys).attr('r', 3.2).style('fill', 'var(--color-bad)');
+    }
+    const tip = tipIn(sc);
+    svg.append('rect').attr('x', m.l).attr('y', 0).attr('width', W - m.l - m.r).attr('height', H).style('fill', 'transparent')
+      .on('pointermove', (ev) => { const [px, py] = d3.pointer(ev, svg.node()); const p = Math.max(0, Math.min(P - 1, Math.floor((py - 4) / rh))), b = Math.max(0, Math.min(mf.nb - 1, Math.round(x.invert(px) / step)));
+        placeTip(sc, tip, px, py, ['pulse ' + p + ' (' + fmt(p * 0.1, 1) + ' ms), ' + fmt(b * step, 1) + ' m', 'Re ' + fmt(mf.re[p][b] / rms, 2) + ' × noise rms']); })
+      .on('pointerleave', () => { tip.hidden = true; });
+    return sc;
+  }
+  dash.draw('biqt', (el) => { const B = ok('block_iq'); if (!B || !B.length) return; const sp = mark(document.createElement('span'), 'block_iq', 't', 0); sp.textContent = fmt(B[0].t, 4); el.replaceChildren(sp); });
+  // ---------- received baseband chirp at the chosen time ----------
+  dash.draw('rxchirp', {
+    mount(el) {
+      const rx = el.getAttribute('data-rx'), h = (t) => { const e = document.createElement('h4'); e.className = 'ev-h4'; e.textContent = t; return e; };
+      const iq = document.createElement('div'); iq.className = 'ev-chart'; const tdw = document.createElement('div'); tdw.className = 'ev-chart';
+      const ctl = ftRow('rx' + rx, () => dash.draw('rxchirp'));
+      el.replaceChildren(ctl.row, h('I and Q samples'), iq, h('Time-domain signal: I and Q combined on a 2 MHz display carrier'), tdw);
+      return { ctl, iq, tdw };
+    },
+    update(el, made) {
+      const f = frame(), su = setupRow();
+      if (!f || !su) { if (failed(['frames', 'setup'])) fail(el, 'flight data'); return; }
+      el.classList.remove('dash-skeleton');
+      const rx = el.getAttribute('data-rx'), mono = rx === 'LW1', fs = +su.fs_hz, us = 1e6 / fs, col = color(mono ? 0 : 1);
+      const L = chirpOf(su).re.length, x = iqOf(f, rx), ns = x.re.length, total = (ns - 1) * us;
+      const v = ftView('rx' + rx, total, 2); made.ctl.sync(v, total);
+      const xdom = [v.x0, v.x0 + v.span];
+      const tau = (mono ? +f.path_mono : +f.path_bi) / C * 1e6;                 // µs
+      const tn = d3.range(ns).map((m) => m * us), rmax = d3.max(tn, (_, m) => Math.max(Math.abs(x.re[m]), Math.abs(x.im[m]))) || 1;
+      const e = Math.floor(Math.log10(rmax)), k = Math.pow(10, -e);
+      const bands = [{ x0: tau, x1: tau + L * us, label: 'echo', color: col }];
+      made.iq.replaceChildren();
+      lineChart(made.iq, { aria: 'Recorded received baseband samples at ' + rx + ', I and Q, for the pulse at the chosen time', height: 230,
+        xdom, ydom: [-1.15 * rmax * k, 1.15 * rmax * k], xlab: 'fast time after the pulse start (µs)', ylab: '× 10' + supE(e) + ' √W', bands,
+        points: tn.map((t, m) => ({ x: t, y: x.re[m] * k, filled: false, color: col })).concat(tn.map((t, m) => ({ x: t, y: x.im[m] * k, filled: false, color: 'var(--cds-chart-muted)' }))),
+        series: [{ x: tn, y: tn.map((_, m) => x.re[m] * k), color: col, label: 'I' }, { x: tn, y: tn.map((_, m) => x.im[m] * k), color: 'var(--cds-chart-muted)', dash: '4 3', label: 'Q' }],
+        tip: (xv) => { const m = Math.max(0, Math.min(ns - 1, Math.round(xv / us))); return ['sample ' + m + ', ' + fmt(m * us, 2) + ' µs', 'I ' + fmt(x.re[m] * k, 1) + ', Q ' + fmt(x.im[m] * k, 1)]; } });
+      const U = 8, w = onCarrier(upC(x, ns, U), us / U).map((q) => q * k), tw = w.map((_, q) => q / U * us);
+      made.tdw.replaceChildren();
+      lineChart(made.tdw, { aria: 'Received signal at ' + rx + ' over fast time, I and Q combined into one real waveform', height: 210,
+        xdom, ydom: [-1.5 * rmax * k, 1.5 * rmax * k], xlab: 'fast time after the pulse start (µs)', ylab: '× 10' + supE(e) + ' √W', bands,
+        series: [{ x: tw, y: w, color: col, label: 'I·cos(2πft) − Q·sin(2πft)' }],
+        tip: (xv) => { const q = Math.max(0, Math.min(w.length - 1, Math.round(xv / us * U))); return [fmt(q / U * us, 2) + ' µs', fmt(w[q], 2) + ' × 10' + supE(e) + ' √W']; } });
+    }
+  });
+
+  // ---------- matched filtering, step by step ----------
+  dash.draw('mfop', {
+    mount(el) {
+      const rx = el.getAttribute('data-rx');
+      const row = document.createElement('div'); row.className = 'ev-mfrow';
+      const lab = document.createElement('span'); lab.className = 'ev-lab'; lab.textContent = 'Shift';
+      const btn = (t, a) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ev-btn'; b.textContent = t; b.setAttribute('aria-label', a); return b; };
+      const back = btn('◀ 1 sample', 'Move the filter left by one sample'), backq = btn('◀ ¼', 'Move the filter left by a quarter sample'),
+        fwdq = btn('¼ ▶', 'Move the filter right by a quarter sample'), fwd = btn('1 sample ▶', 'Move the filter right by one sample'),
+        play = btn('Play', 'Slide the filter along the samples'), echo = btn('Echo', 'Go to the echo shift');
+      const range = document.createElement('input'); range.type = 'range'; range.className = 'ev-range'; range.min = '0'; range.step = '0.25'; range.setAttribute('aria-label', 'Chirp shift in samples');
+      const val = document.createElement('span'); val.className = 'ev-val';
+      row.append(lab, back, backq, range, fwdq, fwd, play, echo, val);
+      const h = (t) => { const e = document.createElement('h4'); e.className = 'ev-h4'; e.textContent = t; return e; };
+      const sig = document.createElement('div'); sig.className = 'ev-chart';
+      const ctl = ftRow('mf' + rx, () => dash.draw('mfop'));
+      const out = document.createElement('div'); out.className = 'ev-chart';
+      el.replaceChildren(row, ctl.row, h('1. Received signal and the filter at this shift'), sig, h('2. Filter output vs time'), out);
+      const made = { range, val, ctl, sig, out, play, timer: null, lastK: null };
+      const go = (k) => { EV.mfk[rx] = Math.max(0, Math.min(+range.max, Math.round(k * 4) / 4)); dash.draw('mfop'); };
+      const stop = () => { if (made.timer) clearInterval(made.timer); made.timer = null; play.textContent = 'Play'; };
+      range.addEventListener('input', () => { stop(); go(+range.value); });
+      back.addEventListener('click', () => { stop(); go(+range.value - 1); });
+      backq.addEventListener('click', () => { stop(); go(+range.value - 0.25); });
+      fwdq.addEventListener('click', () => { stop(); go(+range.value + 0.25); });
+      fwd.addEventListener('click', () => { stop(); go(+range.value + 1); });
+      echo.addEventListener('click', () => { stop(); go(made.echoK || 0); });
+      play.addEventListener('click', () => {
+        if (made.timer) { stop(); return; }
+        if (+range.value >= +range.max) go(0);
+        play.textContent = 'Pause';
+        made.timer = setInterval(() => { const k = +range.value + 0.25; if (k > +range.max) { stop(); return; } go(k); }, 60);
+      });
+      made.stop = stop;
+      return made;
+    },
+    update(el, made) {
+      const f = frame(), su = setupRow();
+      if (!f || !su) { if (failed(['frames', 'setup'])) fail(el, 'flight data'); return; }
+      el.classList.remove('dash-skeleton');
+      const rx = el.getAttribute('data-rx'), mono = rx === 'LW1', fs = +su.fs_hz, us = 1e6 / fs, col = color(mono ? 0 : 1);
+      const ch = refOf(su), L = ch.re.length, x = EV.mfClean ? modelOf(f, su, rx) : iqOf(f, rx), n = x.re.length, kmax = n - L;
+      const unit = mono ? C / 2 / fs : C / fs, truth = mono ? +f.path_mono / 2 : +f.path_bi, echoK = Math.round(truth / unit * 4) / 4;
+      const kshow = kmax - 0.25;                                               // every shift inside the 200 recorded samples
+      made.echoK = echoK;
+      if (EV.mfkT[rx] !== f.t || EV.mfk[rx] == null) { EV.mfk[rx] = echoK; EV.mfkT[rx] = f.t; }
+      const k = Math.max(0, Math.min(kshow, EV.mfk[rx]));
+      made.range.max = String(kshow); made.range.value = String(k);
+      const db = cached('mfop' + rx + f.t + EV.mfClean, () => mf1(x, ch, mfNoise(su, ch)));
+      const li = Math.round(k * 4), whole = li % 4 === 0;
+      made.val.textContent = 'shift ' + fmt(k, 2) + ' samples = ' + fmt(k * us, 2) + ' µs → ' + fmt(k * unit, 1) + ' m' + (mono ? '' : ' of path')
+        + (whole ? ' (range bin ' + k + ')' : ' (interpolated point)') + ': output ' + fmt(db[li], 1) + ' dB above noise';
+      // the view keeps the filter window in sight when the shift changes; scrolling by hand is left alone
+      const U = 8, total = (n - 1) * us, v = ftView('mf' + rx, total, 2);
+      if (made.lastK !== k) { const w0 = k * us, w1 = (k + L) * us;
+        if (w0 < v.x0 || w1 > v.x0 + v.span) v.x0 = Math.max(0, Math.min(total - v.span, w1 - v.span > v.x0 ? w1 - v.span + 1 : w0 - 1)); made.lastK = k; }
+      made.ctl.sync(v, total);
+      const xdom = [v.x0, v.x0 + v.span];
+      // 2. received signal and the filter at this shift (flipped back onto the samples), each as one real waveform
+      const sk = delayedChirp(ch, k, n, 1, 0);
+      const xm = d3.max(d3.range(n), (m) => Math.hypot(x.re[m], x.im[m])) || 1;
+      const xw = onCarrier(upC(x, n, U), us / U).map((v) => v / xm), sw = onCarrier(upC(sk, n, U), us / U), tw = xw.map((_, q) => q / U * us);
+      made.sig.replaceChildren();
+      lineChart(made.sig, { aria: 'Received signal at ' + rx + ' and the matched filter at a shift of ' + fmt(k, 2) + ' samples, I and Q combined into one waveform each', height: 230,
+        xdom, ydom: [-1.15, 1.15], xlab: 'fast time after the pulse start (µs)', ylab: 'received ÷ ' + sci(xm) + ' √W (its peak); filter ÷ its peak tap',
+        bands: [{ x0: k * us, x1: (k + L) * us, label: 'filter window', color: col }],
+        points: d3.range(n).flatMap((m) => [{ x: m * us, y: xw[m * U], filled: false, color: 'var(--cds-chart-muted)' }]
+          .concat(Math.abs(sw[m * U]) > 1e-3 ? [{ x: m * us, y: sw[m * U], filled: false, color: col }] : [])),
+        series: [{ x: tw, y: xw, color: 'var(--cds-chart-muted)', label: EV.mfClean ? 'received (noise-free)' : 'received' },
+                 { x: tw, y: sw, color: col, label: 'filter at this shift' }],
+        tip: (xv) => { const m = Math.max(0, Math.min(n - 1, Math.round(xv / us))); return ['sample ' + m + ', ' + fmt(m * us, 2) + ' µs',
+          'received I ' + fmt(x.re[m] / xm, 2) + ', Q ' + fmt(x.im[m] / xm, 2), 'filter I ' + fmt(sk.re[m], 2) + ', Q ' + fmt(sk.im[m], 2)]; } });
+      // 3. output vs delay, on the same time axis as the samples; solid up to the current shift
+      const nl = kshow * 4 + 1, td = d3.range(nl).map((l) => l / 4 * us), dbs = db.slice(0, nl), pk = d3.max(dbs);
+      const pts = td.map((t, l) => ({ x: t, y: dbs[l], filled: l % 4 === 0, color: col }));
+      const vl = [{ x: k * us, label: 'this shift' }, { x: truth / unit * us, label: 'echo ' + fmt(truth / unit * us, 2) + ' µs' }];
+      if (!mono) vl.push({ x: +su.baseline_m / C * 1e6, label: 'direct' });
+      made.out.replaceChildren();
+      lineChart(made.out, { aria: 'Matched-filter output at ' + rx + ' versus delay, computed up to the current shift', height: 240,
+        xdom, ydom: [Math.max(-20, pk - 45), pk + 6], xlab: 'delay (µs) = start of the filter window',
+        ylab: 'output, dB above noise', vlines: vl, points: pts,
+        series: [{ x: td, y: dbs, color: 'var(--cds-chart-muted)', label: 'all shifts' }, { x: td.slice(0, li + 1), y: dbs.slice(0, li + 1), color: col, width: 2, label: 'output so far' }],
+        tip: (xv) => { const l = Math.max(0, Math.min(nl - 1, Math.round(xv / us * 4)));
+          return [fmt(l / 4 * us, 2) + ' µs, shift ' + fmt(l / 4, 2) + (l % 4 === 0 ? ' (range bin)' : ' (interpolated)') + ', ' + fmt(l / 4 * unit, 1) + ' m', fmt(dbs[l], 1) + ' dB above noise']; } });
+    },
+    unmount(el, made) { if (made && made.stop) made.stop(); }
+  });
+
+  dash.draw('dopbin', {
+    mount(el) {
+      const row = document.createElement('div'); row.className = 'ev-binrow';
+      const lab = document.createElement('span'); lab.className = 'ev-lab'; lab.textContent = 'Range bin';
+      const range = document.createElement('input'); range.type = 'range'; range.className = 'ev-range'; range.min = '0'; range.step = '1'; range.setAttribute('aria-label', 'Range bin');
+      const val = document.createElement('span'); val.className = 'ev-val';
+      row.append(lab, range, val);
+      const h = (t) => { const e = document.createElement('h4'); e.className = 'ev-h4'; e.textContent = t; return e; };
+      const raw = document.createElement('div'); raw.className = 'ev-chart'; const one = document.createElement('div'); one.className = 'ev-chart';
+      const stk = document.createElement('div'); const inp = document.createElement('div'); inp.className = 'ev-chart'; const out = document.createElement('div'); out.className = 'ev-chart';
+      el.replaceChildren(h('1. One fast-time interval (one pulse)'), raw, one, h('2. All 128 fast-time intervals, stacked'), row, stk, h('3. Doppler FFT across the 128 pulses'), inp, out);
+      const rx = el.getAttribute('data-rx');
+      range.addEventListener('input', () => { EV.dopq[rx] = +range.value; dash.draw('dopbin'); });
+      return { range, val, inp, out, raw, one, stk };
+    },
+    update(el, made) {
+      const B = ok('block_iq'), su = setupRow(), Fr = ok('frames');
+      if (!B || !B.length || !su || !Fr) { if (failed(['block_iq', 'frames', 'setup'])) fail(el, 'block samples'); return; }
+      el.classList.remove('dash-skeleton');
+      const rx = el.getAttribute('data-rx'), mono = rx === 'LW1', k = mono ? 'lw1' : 'lw2', row = B[0], cancel = !mono && EV.cancel;
+      const fr = Fr[nearest(Fr, +row.t + +su.block_s / 2)], step = +su[mono ? 'rd_step_lw1_m' : 'rd_step_lw2_m'];
+      const tr = mono ? +fr.path_mono / 2 : +fr.path_bi, td = mono ? +fr.dop_mono : +fr.dop_bi;
+      const mf = blockMF(row, k, su, cancel), echoBin = Math.max(0, Math.min(mf.nb - 1, Math.round(tr / step)));
+      if (EV.dopq[rx] == null) EV.dopq[rx] = echoBin;
+      const q = Math.max(0, Math.min(mf.nb - 1, EV.dopq[rx]));
+      made.range.max = String(mf.nb - 1); made.range.value = String(q);
+      made.val.textContent = 'bin ' + q + ': ' + fmt(q * step, 1) + ' m' + (q === echoBin ? ' (echo bin)' : '');
+      const ch = refOf(su), mfn = mfNoise(su, ch), rms = Math.sqrt(mfn);
+      const zr = mf.re.map((r) => r[q] / rms), zi = mf.im.map((r) => r[q] / rms), P = mf.P, pk = d3.range(P);
+      const win = slowWin(su, P), amax = d3.max(pk, (p) => Math.hypot(zr[p], zi[p])) || 1;
+      const lim = Math.max(2, amax * 1.1);
+      made.inp.replaceChildren(); made.out.replaceChildren(); made.raw.replaceChildren(); made.one.replaceChildren();
+      // 1. one fast-time interval: received samples and its matched-filter response
+      const pHi = Math.max(0, Math.min(P - 1, +row.pulse_at_t)), npri = Math.round(+su.pri_us * 1e-6 * +su.fs_hz), fsu = +su.fs_hz;
+      const ub = b64bytes(row['iq_' + k]), dvb = new DataView(ub.buffer), scb = +row['iq_scale_' + k], sig = Math.sqrt(Math.pow(10, (+su.noise_dbm - 30) / 10));
+      const tus = d3.range(npri).map((n) => n / fsu * 1e6), xre = d3.range(npri).map((n) => dvb.getInt16(4 * (pHi * npri + n), true) * scb / sig);
+      const tau = (mono ? +fr.path_mono : +fr.path_bi) / C * 1e6, bandsR = [{ x0: tau, x1: tau + +su.pulse_us, label: 'echo', color: color(mono ? 0 : 1) }];
+      if (!mono) bandsR.unshift({ x0: +su.baseline_m / C * 1e6, x1: +su.baseline_m / C * 1e6 + +su.pulse_us, label: 'direct', color: 'var(--cds-chart-muted)' });
+      const rl = Math.max(4, d3.max(xre, Math.abs) * 1.05);
+      lineChart(made.raw, { aria: 'Received samples of pulse ' + pHi + ' at ' + rx + ' over one 100 microsecond interval', height: 190, xdom: [0, tus[npri - 1]], ydom: [-rl, rl],
+        xlab: 'fast time after the pulse start (µs)', ylab: 'received Re{x}, × noise rms, pulse ' + pHi, bands: bandsR,
+        series: [{ x: tus, y: xre, color: 'var(--cds-chart-muted)', label: 'received samples' }],
+        tip: (xv) => { const n = Math.max(0, Math.min(npri - 1, Math.round(xv * fsu / 1e6))); return ['sample ' + n + ', ' + fmt(tus[n], 2) + ' µs', 'Re ' + fmt(xre[n], 2)]; } });
+      const xr1 = d3.range(mf.nb).map((b) => b * step), db1 = d3.range(mf.nb).map((b) => 10 * Math.log10((mf.re[pHi][b] ** 2 + mf.im[pHi][b] ** 2) / (rms * rms) + 1e-30));
+      lineChart(made.one, { aria: 'Matched-filter response of pulse ' + pHi + ' at ' + rx, height: 190, xdom: [0, (mf.nb - 1) * step], ydom: [-15, Math.max(25, d3.max(db1) + 4)],
+        xlab: (mono ? 'range (m)' : 'R₁+R₂ (m)') + ', from fast time × c' + (mono ? ' ÷ 2' : ''), ylab: 'matched filter |y|, dB above noise, pulse ' + pHi,
+        vlines: [{ x: q * step, label: 'bin ' + q }], series: [{ x: xr1, y: db1, color: color(mono ? 0 : 1), label: 'matched-filter response' }],
+        tip: (xv) => { const b = Math.max(0, Math.min(mf.nb - 1, Math.round(xv / step))); return ['bin ' + b + ', ' + fmt(xr1[b], 1) + ' m', fmt(db1[b], 1) + ' dB']; } });
+      // 2. all 128 intervals
+      const keep = made.stk.querySelector('.ev-scroll') ? made.stk.querySelector('.ev-scroll').scrollTop : null; made.stk.replaceChildren();
+      const scEl = stackPlot(made.stk, mf, step, q, pHi, rms, color(mono ? 0 : 1), mono, rx);
+      scEl.scrollTop = keep == null ? Math.max(0, pHi * 30 - 200) : keep;
+      const tms = pk.map((p) => p * +su.pri_us / 1000);
+      lineChart(made.inp, { aria: 'Slow-time waveform of range bin ' + q + ' at ' + rx + (su.doppler_window === 'none' ? ' (no window)' : ' with the Hann window'), height: 210, xdom: [0, tms[P - 1]], ydom: [-lim, lim],
+        xlab: 'slow time (ms), one sample per pulse', ylab: 'input: waveform |z|·cos(φ), × noise rms',
+        series: [{ x: tms, y: zr, color: color(mono ? 0 : 1), label: 'slow-time waveform' },
+                 { x: tms, y: win.map((w) => w * amax), color: 'var(--color-fg)', label: su.doppler_window === 'none' ? 'window: none (all 1)' : 'Hann window', dash: '3 3', width: 1 }],
+        tip: (xv) => { const p = Math.max(0, Math.min(P - 1, Math.round(xv * 1000 / +su.pri_us))); return [fmt(tms[p], 1) + ' ms (pulse ' + p + ')', 'waveform ' + fmt(zr[p], 2) + ', window ' + fmt(win[p], 2)]; } });
+      const Nd = 512, prf = 1e6 / +su.pri_us, { pw, w2 } = dopplerFFT(zr, zi, Nd, win), fx = d3.range(Nd).map((m) => (m - Nd / 2) * prf / Nd);
+      const db = Array.from(pw, (v) => 10 * Math.log10(v / w2 + 1e-30));
+      let ip = 0; db.forEach((v, m) => { if (v > db[ip]) ip = m; });
+      const a0 = db[ip - 1], b0 = db[ip], c0 = db[ip + 1], den = a0 - 2 * b0 + c0, fpk = fx[ip] + (ip > 0 && ip < Nd - 1 && den ? 0.5 * (a0 - c0) / den : 0) * prf / Nd;
+      const bands = cancel ? [{ x0: -2 / +su.block_s, x1: 2 / +su.block_s, label: 'canceller notch', color: 'var(--cds-chart-muted)' }] : [];
+      lineChart(made.out, { aria: 'Doppler FFT of range bin ' + q + ' at ' + rx, height: 230, xdom: [-prf / 2, prf / 2 - prf / Nd], ydom: [-15, Math.max(40, b0 + 6)],
+        xlab: 'Doppler (Hz), ± PRF/2 = ±5 kHz', ylab: 'output: dB above noise', bands,
+        vlines: [{ x: td, label: 'echo Doppler (logged) ' + fmt(td, 1) + ' Hz' }, { x: fpk, label: 'peak ' + fmt(fpk, 1) + ' Hz, ' + fmt(b0, 1) + ' dB' }],
+        series: [{ x: fx, y: db, color: color(mono ? 0 : 1), label: dopLabel(su) }],
+        tip: (xv) => { const m = Math.max(0, Math.min(Nd - 1, Math.round(xv / (prf / Nd) + Nd / 2))); return ['Doppler bin ' + (m - Nd / 2) + ': ' + fmt(fx[m], 1) + ' Hz', fmt(db[m], 1) + ' dB above noise']; } });
+    }
+  });
+
+  function hull(pts) {                                     // convex hull (monotone chain)
+    const p = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const lo = [], up = [];
+    p.forEach((q) => { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); });
+    p.slice().reverse().forEach((q) => { while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); });
+    return lo.slice(0, -1).concat(up.slice(0, -1));
+  }
+  // world offset (east, north, up) -> direction in the antenna frame: az + = clockwise from boresight,
+  // el = above the antenna's own horizontal plane (the boresight is tilted up by su.<k>_tilt)
+  function antDir(su, k, dx, dy, dz) {
+    const r = Math.PI / 180, b = +su[k + '_boresight'] * r, t = (+su[k + '_tilt'] || 0) * r;
+    const fwd = dx * Math.sin(b) + dy * Math.cos(b), left = -dx * Math.cos(b) + dy * Math.sin(b);
+    const xb = Math.cos(t) * fwd + Math.sin(t) * dz, zu = -Math.sin(t) * fwd + Math.cos(t) * dz, n = Math.hypot(xb, left, zu) || 1;
+    return { az: -Math.atan2(left, xb) / r, el: Math.asin(Math.max(-1, Math.min(1, zu / n))) / r };
+  }
+  dash.draw('mapfront', (el) => {
+    const f = ok('frames'), su = setupRow();
+    if (!f || !su) { if (failed(['frames', 'setup'])) fail(el, 'flight data'); return; }
+    el.classList.remove('dash-skeleton'); el.replaceChildren();
+    const fr = frame(), i = EV.i;
+    const towers = [{ n: 'LW1', x: +su.lw1_x, z: +su.lw1_z, b: +su.lw1_boresight, c: color(0), shape: d3.symbolTriangle, lab: 'LW1, Tx + Rx' },
+                    { n: 'LW2', x: +su.lw2_x, z: +su.lw2_z, b: +su.lw2_boresight, c: color(1), shape: d3.symbolSquare, lab: 'LW2, Rx' }];
+    const xs = f.map((r) => +r.x).concat(towers.map((t) => t.x)); let x0 = d3.min(xs), x1 = d3.max(xs);
+    const pad = 0.18 * Math.max(x1 - x0, 200); x0 -= pad; x1 += pad;
+    const zmax = Math.max(100, d3.max(f, (r) => +r.alt) * 2.4), W = el.clientWidth, H = 300, m = { l: 44, r: 10, t: 10, b: 34 };
+    const X = d3.scaleLinear().domain([x0, x1]).range([m.l, W - m.r]), Z = d3.scaleLinear().domain([0, zmax]).range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
+      .attr('aria-label', 'Front view looking north: LW1, LW2, their antenna main lobes and the UAV track by height, with its position at the chosen time');
+    svg.append('defs').append('clipPath').attr('id', 'ev-front-clip').append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b);
+    const grid = svg.append('g');
+    X.ticks(Math.max(3, Math.floor(W / 90))).forEach((v) => { grid.append('line').attr('x1', X(v)).attr('x2', X(v)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-grid)'); grid.append('text').attr('x', X(v)).attr('y', H - m.b + 13).attr('text-anchor', 'middle').text(v); });
+    Z.ticks(5).filter((v) => v > 0).forEach((v) => { grid.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', Z(v)).attr('y2', Z(v)).style('stroke', 'var(--cds-chart-grid)'); grid.append('text').attr('x', m.l - 4).attr('y', Z(v) + 4).attr('text-anchor', 'end').text(v); });
+    svg.append('text').attr('x', (m.l + W - m.r) / 2).attr('y', H - 4).attr('text-anchor', 'middle').text('East of take-off point (m)');
+    svg.append('text').attr('transform', `translate(11,${(m.t + H - m.b) / 2}) rotate(-90)`).attr('text-anchor', 'middle').text('Height (m)');
+    const g = svg.append('g').attr('clip-path', 'url(#ev-front-clip)');
+    const ha = +su.hpbw_az_deg / 2, he = (+su.hpbw_el_deg || 77) / 2, R = 3 * Math.max(x1 - x0, zmax), rad = Math.PI / 180;
+    // seen from the south, looking north: each main lobe (|az| <= HPBW_az/2, |el| <= HPBW_el/2) inside the same
+    // north-south extent as the top view, projected onto the east-height plane (as an engineering front elevation)
+    const ysAll = f.map((r) => +r.y).concat([+su.lw1_y, +su.lw2_y]), yA0 = d3.min(ysAll), yB0 = d3.max(ysAll);
+    const padY = 0.18 * Math.max(d3.max(xs) - d3.min(xs), yB0 - yA0, 200), yA = yA0 - padY, yB = yB0 + padY;
+    const pw = W - m.l - m.r, ph = H - m.t - m.b, nx = Math.max(40, Math.round(pw / 3)), nz = Math.max(30, Math.round(ph / 3)), nyS = 120;
+    const sx = pw / nx, sz = ph / nz, gp = d3.geoPath(d3.geoTransform({ point(px, py) { this.stream.point(m.l + px * sx, m.t + py * sz); } }));
+    towers.forEach((t, ti) => {
+      const ty = ti ? +su.lw2_y : +su.lw1_y;
+      const mask = cached('front' + ti + ':' + W + 'x' + H + ':' + su[t.n.toLowerCase() + '_boresight'] + '/' + su[t.n.toLowerCase() + '_tilt'], () => { const mk = new Float64Array(nx * nz);
+        for (let j = 0; j < nz; j++) { const pz = zmax - (j + 0.5) / nz * zmax, dz = pz - t.z;
+          for (let ii = 0; ii < nx; ii++) { const dx = x0 + (ii + 0.5) / nx * (x1 - x0) - t.x;
+            for (let q = 0; q < nyS; q++) { const dy = yA + (q + 0.5) / nyS * (yB - yA) - ty;
+              if (dx === 0 && dy === 0 && dz === 0) continue;
+              const a = antDir(su, ti ? 'lw2' : 'lw1', dx, dy, dz);
+              if (Math.abs(a.az) <= ha && Math.abs(a.el) <= he) { mk[j * nx + ii] = 1; break; } } } }
+        return mk; });
+      d3.contours().size([nx, nz]).thresholds([0.5])(mask).forEach((cn) => g.append('path').attr('d', gp(cn))
+        .style('fill', t.c).style('fill-opacity', 0.14).style('stroke', t.c).style('stroke-width', 1.2).style('stroke-opacity', 0.8)); });
+    svg.append('text').attr('x', m.l + 4).attr('y', m.t + 12).text('seen from the south, looking north');
+    g.append('line').attr('x1', X(towers[0].x)).attr('y1', Z(towers[0].z)).attr('x2', X(towers[1].x)).attr('y2', Z(towers[1].z)).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '5 4');
+    const line = d3.line().x((r) => X(+r.x)).y((r) => Z(+r.alt));
+    g.append('path').datum(f).attr('d', line).style('fill', 'none').style('stroke', 'var(--cds-chart-muted)').style('stroke-width', 2);
+    g.append('path').datum(f.slice(0, i + 1)).attr('d', line).style('fill', 'none').style('stroke', 'var(--color-fg)').style('stroke-width', 2);
+    towers.forEach((t, ti) => { g.append('line').attr('x1', X(t.x)).attr('x2', X(t.x)).attr('y1', Z(0)).attr('y2', Z(t.z)).style('stroke', 'var(--color-fg)').style('stroke-width', 1.5);
+      g.append('line').attr('x1', X(t.x)).attr('y1', Z(t.z)).attr('x2', X(+fr.x)).attr('y2', Z(+fr.alt)).style('stroke', t.c).style('stroke-dasharray', '2 3');
+      const txt = g.append('text').attr('x', (X(t.x) + X(+fr.x)) / 2 + 4).attr('y', (Z(t.z) + Z(+fr.alt)) / 2 - 6).style('fill', t.c).text(fmt(ti ? fr.r2 : fr.r1, 2) + ' m');
+      mark(txt.node(), 'frames', ti ? 'r2' : 'r1', i);
+      g.append('path').attr('d', d3.symbol(t.shape, 120)()).attr('transform', `translate(${X(t.x)},${Z(t.z)})`).style('fill', t.c).style('stroke', 'var(--color-bg)');
+      g.append('text').attr('x', X(t.x)).attr('y', Z(0) - 4).attr('dx', ti ? -6 : 6).attr('text-anchor', ti ? 'end' : 'start').text(t.lab); });
+    g.append('circle').attr('cx', X(+fr.x)).attr('cy', Z(+fr.alt)).attr('r', 7).style('fill', 'var(--color-fg)').style('stroke', 'var(--color-bg)').style('stroke-width', 2);
+    const tip = tipIn(el), near = (px, py) => { let b = -1, bd = 400; f.forEach((r, j) => { const d = (X(+r.x) - px) ** 2 + (Z(+r.alt) - py) ** 2; if (d < bd) { bd = d; b = j; } }); return b; };
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill', 'transparent')
+      .on('pointermove', (ev) => { const [px, py] = d3.pointer(ev, svg.node()); const b = near(px, py);
+        if (b < 0) { tip.hidden = true; el.style.cursor = ''; return; } el.style.cursor = 'pointer';
+        placeTip(el, tip, px, py, ['t = ' + fmt(f[b].t, 2) + ' s, ' + fmt(f[b].alt, 1) + ' m high', 'click to jump here']); })
+      .on('pointerleave', () => { tip.hidden = true; })
+      .on('click', (ev) => { const [px, py] = d3.pointer(ev, svg.node()); const b = near(px, py); if (b >= 0) EV.set(b); });
+  });
+
+  // ---------- antenna pattern, front view ----------
+  dash.draw('antpat', (el) => {
+    const su = setupRow(), f = frame();
+    if (!su || !f) { if (failed(['setup', 'frames'])) fail(el, 'antenna data'); return; }
+    el.classList.remove('dash-skeleton'); el.replaceChildren();
+    const rx = el.getAttribute('data-rx'), k = rx.toLowerCase(), other = rx === 'LW1' ? 'lw2' : 'lw1';
+    const nx = +su.pattern_naz, ny = +su.pattern_nel, bytes = cached('pattern', () => b64bytes(su.pattern_b64));
+    const dir = (tx, ty, tz) => antDir(su, k, tx - +su[k + '_x'], ty - +su[k + '_y'], tz - +su[k + '_z']);
+    const u = dir(+f.x, +f.y, +f.alt), o = dir(+su[other + '_x'], +su[other + '_y'], +su[other + '_z']);
+    heat(el, { nx, ny, bytes, per: +su.pattern_db_per_code, off: +su.pattern_db_offset, x0: +su.pattern_az0, dx: +su.pattern_daz, y0: +su.pattern_el0, dy: +su.pattern_del,
+      vmin: -30, vmax: 10, cbTicks: [-30, -20, -10, 0, 10], cbLabel: 'dBi', height: 270,
+      xlab: 'azimuth from boresight (°), + = clockwise', ylab: 'elevation from boresight (°)',
+      marks: [{ x: u.az, y: u.el, label: 'UAV', fill: 'var(--color-bad)', stroke: '#fff' }, { x: o.az, y: o.el, label: (other === 'lw1' ? 'LW1' : 'LW2') + ' (null)', r: 5, below: true }],
+      aria: rx + ' antenna gain over azimuth and elevation, with the directions to the UAV and to the other tower',
+      tip: (q, r, v) => ['az ' + fmt(+su.pattern_az0 + q * +su.pattern_daz, 1) + '°, el ' + fmt(+su.pattern_el0 + r * +su.pattern_del, 1) + '°', fmt(v, 2) + ' dBi'] });
+  });
+
+  // ---------- over the flight ----------
+  dash.calc('valstats', { inputs: ['flight'], title: 'Measured minus logged, over the flight',
+    description: 'Mean and standard deviation of the echo range and Doppler errors over the counted blocks, per tower.',
+    fn: (flight) => ['lw1', 'lw2'].map((k) => {
+      const er = flight.map((r) => r['err_r_' + k]).filter((v) => v != null && v !== '').map(Number);
+      const ef = flight.map((r) => r['err_f_' + k]).filter((v) => v != null && v !== '').map(Number);
+      const mean = (a) => (a.length ? a.reduce((s2, v) => s2 + v, 0) / a.length : null), sd = (a) => { if (!a.length) return null; const m2 = mean(a); return Math.sqrt(a.reduce((s2, v) => s2 + (v - m2) ** 2, 0) / a.length); };
+      return { tower: k.toUpperCase(), blocks: er.length, range_mean: mean(er), range_std: sd(er), dop_mean: mean(ef), dop_std: sd(ef) };
+    }) });
+  dash.draw('vs', (el) => {
+    const v = dash.data('valstats'); if (v.status !== 'ok' || !v.data) { if (v.status === 'error') el.textContent = '—'; return; }
+    const row = +el.getAttribute('data-row'), key = el.getAttribute('data-f'), d = +el.getAttribute('data-d'), raw = v.data[row][key];
+    if (raw == null || !isFinite(+raw)) { el.textContent = '—'; return; }
+    const val = +raw;
+    const sp = mark(document.createElement('span'), 'valstats', key, row); sp.textContent = (d && val >= 0 && key.endsWith('mean') ? '+' : '') + fmt(val, d); el.replaceChildren(sp);
+  });
+  dash.draw('flightmap', (el) => {
+    const Fl = ok('flight'), Fr = ok('frames'), su = setupRow(), f = frame();
+    if (!Fl || !Fr || !su || !f) { if (failed(['flight', 'frames', 'setup'])) fail(el, 'over-the-flight data'); return; }
+    el.classList.remove('dash-skeleton'); el.replaceChildren();
+    const rx = el.getAttribute('data-rx'), axis = el.getAttribute('data-axis'), mono = rx === 'LW1', k = mono ? 'lw1' : 'lw2';
+    const ny = axis === 'range' ? +su[mono ? 'rd_bins_lw1' : 'rd_bins_lw2'] : +su.rd_doppler_bins, nx = Fl.length;
+    const bytes = cached('fl' + k + axis, () => { const out = new Uint8Array(nx * ny);
+      Fl.forEach((r, xi) => { const b = b64bytes(r[(axis === 'range' ? 'rti_' : 'dti_') + k]); for (let yi = 0; yi < ny; yi++) out[yi * nx + xi] = b[yi]; }); return out; });
+    const step = axis === 'range' ? +su[mono ? 'rd_step_lw1_m' : 'rd_step_lw2_m'] : +su.rd_doppler_step_hz, y0 = axis === 'range' ? 0 : +su.rd_doppler_first_hz;
+    const truthKey = axis === 'range' ? (mono ? 'path_mono' : 'path_bi') : (mono ? 'dop_mono' : 'dop_bi'), div = axis === 'range' && mono ? 2 : 1;
+    const truth = Fr.map((r) => [+r.t, +r[truthKey] / div]);
+    heat(el, { nx, ny, bytes, per: +su.rd_db_per_code, off: +su.rd_db_offset, x0: +Fl[0].t, dx: +Fl[1].t - +Fl[0].t, y0, dy: step, vmin: 0, vmax: 45,
+      cbTicks: [0, 15, 30, 45], height: 230, title: axis === 'range' ? (mono ? 'Range–time' : 'Bistatic path–time') : 'Doppler–time',
+      xlab: 'time (s)', ylab: axis === 'range' ? (mono ? 'range (m)' : 'R₁+R₂ (m)') : 'Doppler (Hz)',
+      vlines: [{ x: +f.t }], paths: [{ pts: truth, color: 'var(--color-bg)', dash: '4 3' }],
+      aria: (axis === 'range' ? 'Range' : 'Doppler') + ' over time at ' + rx + ' with the logged echo dashed and the chosen time marked',
+      onClick: (tv) => EV.set(nearest(Fr, tv)),
+      tip: (q, r, v) => ['t = ' + fmt(Fl[q].t, 1) + ' s, ' + (axis === 'range' ? fmt(r * step, 1) + ' m' : fmt(y0 + r * step, 1) + ' Hz'), fmt(v, 1) + ' dB above noise'] });
+  });
+  dash.draw('valid', (el) => {
+    const Fl = ok('flight'), f = frame(); if (!Fl || !f) { if (failed(['flight'])) fail(el, 'over-the-flight data'); return; }
+    el.classList.remove('dash-skeleton'); el.replaceChildren();
+    const q = el.getAttribute('data-q'), t = Fl.map((r) => +r.t), get = (k) => Fl.map((r) => (r['err_' + q + '_' + k] == null || r['err_' + q + '_' + k] === '' ? null : +r['err_' + q + '_' + k]));
+    const a = get('lw1'), b = get('lw2'), lim = q === 'r' ? 10 : 12;
+    lineChart(el, { aria: (q === 'r' ? 'Range' : 'Doppler') + ' error over the flight at LW1 and LW2', height: 220, xdom: [t[0], t[t.length - 1]], ydom: [-lim, lim],
+      xlab: 'time (s)', ylab: q === 'r' ? 'range / path error (m)' : 'Doppler error (Hz)', vlines: [{ x: +f.t, label: '' }],
+      series: [{ x: t, y: a, color: color(0), label: 'LW1', dots: true }, { x: t, y: b, color: color(1), label: 'LW2', dots: true }],
+      tip: (xv) => { const i = Math.max(0, Math.min(t.length - 1, Math.round((xv - t[0]) / (t[1] - t[0]))));
+        const s2 = (v) => (v == null ? 'not counted' : fmt(v, 2) + (q === 'r' ? ' m' : ' Hz')); return ['t = ' + fmt(t[i], 1) + ' s', 'LW1 ' + s2(a[i]) + ', LW2 ' + s2(b[i])]; } });
+  });
+
+  // ---------- controls in the page ----------
+  const blockRow = document.getElementById('ev-blockrow'), follow = document.getElementById('ev-follow');
+  window.EV.syncFollow = function (on) { if (follow) follow.checked = on; };
+  const zoomRow = document.getElementById('ev-zoomrow'), zoom = document.getElementById('ev-zoom');
+  if (blockRow) blockRow.hidden = EV.mode === 'mf1';
+  if (zoomRow) zoomRow.hidden = EV.mode !== 'mf1';
+  if (zoom) zoom.addEventListener('change', () => { EV.zoom = zoom.checked; dash.draw('proc'); dash.draw('proccap'); });
+  if (follow) follow.addEventListener('change', () => { if (follow.checked) EV.block = null; else EV.block = rdIndex(); dash.draw('blocksel'); dash.draw('proc'); dash.draw('proccap'); });
+  document.querySelectorAll('input[name="ev-mode"]').forEach((r) => r.addEventListener('change', () => { if (r.checked) { EV.mode = r.value; if (blockRow) blockRow.hidden = r.value === 'mf1'; if (zoomRow) zoomRow.hidden = r.value !== 'mf1'; dash.draw('proc'); dash.draw('proccap'); dash.draw('blocksel'); } }));
+  document.querySelectorAll('input[name="ev-link"]').forEach((r) => r.addEventListener('change', () => { if (r.checked) { EV.link = r.value; ['phasor', 'cv', 'chainstep', 'rxname'].forEach((n) => dash.draw(n)); } }));
+  document.querySelectorAll('#ev-mfop-clean').forEach((c) => c.addEventListener('change', () => { EV.mfClean = c.checked; dash.draw('mfop'); }));
+  document.querySelectorAll('#ev-cancel, #ev-cancel-t').forEach((c) => c.addEventListener('change', () => {
+    EV.cancel = c.checked; document.querySelectorAll('#ev-cancel, #ev-cancel-t').forEach((o) => { o.checked = EV.cancel; });
+    ['proc', 'dopbin', 'scrub', 'det'].forEach((n) => dash.draw(n)); }));
+  const tl = document.getElementById('ev-tl');                    // collapsible flight timeline, remembered per viewer
+  if (tl) {
+    try { if (localStorage.getItem('ev-tl') === 'closed') tl.open = false; } catch (e) { /* storage unavailable */ }
+    tl.addEventListener('toggle', () => { try { localStorage.setItem('ev-tl', tl.open ? 'open' : 'closed'); } catch (e) { /* storage unavailable */ }
+      if (tl.open) dash.draw('scrub'); });
+  }
+  // when the play bar and timeline are pinned (scrolled past the header), the timeline drops its SNR row;
+  // the pinned box keeps its height in the layout, so the page below does not jump
+  const stickyEl = document.getElementById('ev-sticky'), headEl = document.getElementById('ev-head');
+  if (stickyEl && headEl) {
+    let queued = false;
+    const check = () => { queued = false;
+      const pinnable = getComputedStyle(stickyEl).display !== 'contents', g = parseFloat(getComputedStyle(stickyEl.parentElement).rowGap) || 0;
+      const stuck = pinnable && stickyEl.getBoundingClientRect().top - headEl.getBoundingClientRect().bottom > g + 4;
+      if (stuck === !!EV.tlCompact) return;
+      if (stuck) stickyEl.style.minHeight = stickyEl.offsetHeight + 'px';
+      EV.tlCompact = stuck; stickyEl.classList.toggle('ev-stuck', stuck); dash.draw('scrub');
+      if (!stuck) stickyEl.style.minHeight = '';
+    };
+    const later = () => { if (!queued) { queued = true; requestAnimationFrame(check); } };
+    document.addEventListener('scroll', later, { capture: true, passive: true }); window.addEventListener('resize', later); later();
+  }
+  // every section heading is a fold button stored in the HTML; this only toggles a class and aria-expanded (remembered per viewer)
+  let foldedIds = new Set();
+  try { foldedIds = new Set(JSON.parse(localStorage.getItem('ev-folded') || '[]')); } catch (e) { /* storage unavailable */ }
+  document.querySelectorAll('.ev-fold-btn').forEach((btn) => {
+    const h = btn.closest('h2'), box = h && h.parentElement; if (!box || !box.id) return;
+    const set = (on) => { box.classList.toggle('ev-folded', on); btn.setAttribute('aria-expanded', String(!on)); };
+    if (foldedIds.has(box.id)) set(true);
+    btn.addEventListener('click', () => { const on = !box.classList.contains('ev-folded'); set(on); if (on) foldedIds.add(box.id); else foldedIds.delete(box.id);
+      try { localStorage.setItem('ev-folded', JSON.stringify([...foldedIds])); } catch (e) { /* storage unavailable */ } });
+  });
+  document.addEventListener('keydown', (ev) => {
+    const a = document.activeElement; if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable)) return;
+    if (ev.key === 'ArrowRight') { EV.set((EV.i || 0) + 1); } else if (ev.key === 'ArrowLeft') { EV.set((EV.i || 0) - 1); }
+  });
+})();
+</script>
